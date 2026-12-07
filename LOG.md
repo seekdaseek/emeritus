@@ -4,3 +4,10 @@
 - Re-verified counts (see docs/AUDIT-LABELS.md): pump-suffix PumpSwap 30d decided 12,755 (brief said 12,678); non-pump 29,225 decided.
 - Sample: scripts/sample.sql (40 per label, fixed hash order). Audit: scripts/audit-labels.mjs (api.mainnet-beta.solana.com; publicnode refuses indexed calls). First design compared against today's reserves, wrong for 30-day labels, discarded; rewritten to read reserves at the label's own timestamp.
 - Wrote docs/LABELS.md, docs/AUDIT-LABELS.md. STOP for review.
+- 2026-12-07 Step 2 conditions from his reply: graduate = pool.creator == PDA(["pool-authority", mint]) of pump program (checked 105/105 sampled graduates, 0/47 non-migrations; getMultipleAccounts over all 41,980 labelled PumpSwap pools: 11,348 graduates, 11,085 SOL-quoted).
+- Found: maxSupportedTransactionVersion 0 rejects v1 transactions (error -32015); some Step-1 'undetermined' were that bug. Fixed to 1 in all scripts.
+- Public RPC: only api.mainnet-beta serves old transactions; publicnode/leorpc return null, drpc/ankr/helius need keys; api.mainnet.solana.com shares the same bucket. About 1 getTransaction per second, so 1,000-pool sample runs ~7h on one endpoint. Keyed VPS RPC NOT used (his instruction).
+- Deep audit: scripts/audit-deep.mjs, resumable, data/deep/results.json. Fixed first-tx edge case (pool signature list included txs before the migration; now sliced after it), requeued 3 pools.
+- CoinGecko cross-check, 50 graduates (keyless route): CG reserve_in_usd is a median 11.3x twice the chain SOL side, 47/50 above 2x.
+- Built: lib/ (chain, study, charts, lookup, live, cards, cg, rpc), scripts/build-study.ts, server/ (Home, Lookup, Live, Method, cards, widget), 28 tests green in a clean clone. Headline empty until sample.complete.
+- Local git repo only (no remote, nothing pushed). Author seekdaseek noreply, no trailers.
