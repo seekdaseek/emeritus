@@ -119,3 +119,8 @@ test('lookup API: invalid mint is rejected without chain access and the rate lim
   let last = 200; for (let i = 0; i < 25; i++) last = (await fetch(base + '/api/lookup?mint=x')).status; assert.equal(last, 429);
 });
 test('unknown paths 404 and responses set nosniff', async () => { const r = await fetch(base + '/nope'); assert.equal(r.status, 404); assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); });
+
+test('method page names the second source for liquidity removals', async () => {
+  const r = await fetch(base + '/method'); const h = await r.text();
+  assert.match(h, /A second source for liquidity removals/); assert.match(h, /liquidity_events/); assert.match(h, /same transaction hashes/);
+});

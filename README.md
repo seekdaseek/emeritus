@@ -35,6 +35,10 @@ PORT=3051 LIVE=0 node server/server.ts
 
 The raw inputs (`data/pools30.csv`, `data/graduates.json`, `data/deep/results.json`) are not in the repo: they are derived from CoinGecko pool data, whose terms forbid redistributing it. `server/data/tables.json` (aggregates only) is committed, so the site and the tests run from a clean clone. Regenerating from scratch needs the LaunchLedger collector database; `scripts/*.sql` show the exports.
 
+## Two sources for liquidity removals
+
+Liquidity removals after migration were counted two ways: from the chain (Withdraw transactions on each pool's LP mint) and from CoinGecko's liquidity_events endpoint. Across the 1,000 graduates sampled the two agree. The same 3 pools have a removal dated before their label date, with the same transaction hashes and the same amounts (the largest removal per pool was 6%, 11% and 25% of the SOL side at migration). CoinGecko lists one more removal, in a fourth pool, dated after that pool's label date; the chain count looks only at removals before the label date, so it does not include it. Measured Dec 7 2026. The check is `scripts/liq-events.mjs` against the chain results in `scripts/audit-deep.mjs`.
+
 ## How CoinGecko API is used
 
 - **Discovery and history.** The collector (LaunchLedger, running since 2026-07-22) discovers every Solana pool through CoinGecko's onchain new-pools feed and follows pools that crossed $5,000 liquidity and $1,000 volume at 1, 7, 30 and 90 days with the onchain pool endpoints. The 41,980 labelled PumpSwap pools and the weekly cohorts in the study come from that history.
