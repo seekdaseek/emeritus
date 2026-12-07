@@ -39,4 +39,4 @@ Only readings up to the horizon are used (no look-ahead, tested).
 1. Readings are about one per horizon, so "hours until collapse" cannot be computed from the checks table. Only chain transaction times can give it.
 2. The peak is the maximum of at most four readings, so a pool that pumped and dumped between readings has a peak the collector never saw.
 3. Selection: only pools over the $5,000 / $1,000 line are followed. "Graduates" in this study are those that were listed by CoinGecko and crossed that line.
-4. `lp_removed` and `liquidity_collapsed` depend on CoinGecko's own USD valuation, which can be wrong at t0 (see the audit for the measured size of that error).
+4. `lp_removed` and `liquidity_collapsed` are measured on dollar liquidity, which counts the token side at its last trade price. Our own peak figure ran at a median 1.65 times the SOL-side value at graduation (see the audit), so headline numbers here use SOL reserves read from the chain.

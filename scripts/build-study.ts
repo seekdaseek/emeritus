@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadPools, loadGrads, loadDeep, loadVenues, loadTraits } from '../lib/load.ts';
 import * as S from '../lib/study.ts';
-import { rate, quantile } from '../lib/stats.ts';
+import { rate } from '../lib/stats.ts';
 import { renderResults } from '../lib/results-md.ts';
 
 const args = process.argv.slice(2);
@@ -16,7 +16,7 @@ const pools = loadPools(data), grads = loadGrads(data), deep = loadDeep(data), v
 const deepSum = S.deepSummary(deep);
 const life = S.lifeCurve(pools, grads);
 
-// Bad numbers, each from a file in data/: the step-1 audit (peak inflation, undetermined) and the CoinGecko cross-check.
+// Bad numbers, each from a file in data/: the step-1 audit (our collector's peak vs the chain, undetermined) and the liquidity decomposition.
 function badNumbers() {
   const out: Record<string, unknown> = { undetermined_share_deep_sample: deepSum.undetermined_share };
   try {
@@ -35,11 +35,12 @@ function badNumbers() {
     out.dataset_peak_vs_chain_graduation = S.inflation(ratios);
   } catch (e) { out.dataset_peak_vs_chain_graduation = null; }
   try {
-    const cc = JSON.parse(fs.readFileSync(path.join(data, 'deep/crosscheck.json'), 'utf8')) as any[];
-    const ok = cc.filter((x) => x.cg_listed_today && x.chain_usd_now != null);
-    const ratios = ok.map((x) => x.cg_reserve_usd_today / Math.max(x.chain_usd_now, 1e-9));
-    out.coingecko_today_vs_chain = { n: ok.length, listed: rate(cc.filter((x) => x.cg_listed_today).length, cc.length), median_ratio: quantile(ratios, 0.5), p10: quantile(ratios, 0.1), p90: quantile(ratios, 0.9), cg_more_than_2x_chain: rate(ratios.filter((r) => r > 2).length, ratios.length), note: 'CoinGecko reserve_in_usd values both sides of the pool at its token price; the chain figure is 2 x the SOL side. A pool sold into holds mostly worthless token, so the gap is the token side.' };
-  } catch { out.coingecko_today_vs_chain = null; }
+    const rows = fs.readFileSync(path.join(data, 'deep/decomposition.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    out.liquidity_reading = {
+      note: 'On a pool being sold into, dollar liquidity counts the token side at its last trade price, so exit depth is better read from the SOL side, which is what this study measures.',
+      examples: rows.map((r: any, i: number) => ({ label: 'Pool ' + 'ABC'[i], sol_side_usd: r.sol_side_usd, token_side_usd: r.token_side_usd, sum_usd: r.sum_usd, reported_usd: r.cg_reserve_in_usd, token_side_share_of_reported: r.token_side_share_of_cg })),
+    };
+  } catch { out.liquidity_reading = null; }
   return out;
 }
 

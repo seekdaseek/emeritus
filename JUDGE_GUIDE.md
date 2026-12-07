@@ -12,7 +12,7 @@ No number on the site is typed by hand. Each comes from `server/data/tables.json
 | Weekly cards | `weekly[]` | `decided7` and `sold_off7` for the week on the card. |
 | Undetermined share | `bad_numbers.undetermined_share_deep_sample` | Shown on the Method page; `deep.classes.undetermined`. |
 | Collector peak vs chain | `bad_numbers.dataset_peak_vs_chain_graduation.median` | `scripts/summarize-audit.mjs` on the 200-pool audit prints it. |
-| CoinGecko liquidity vs chain | `bad_numbers.coingecko_today_vs_chain` | `scripts/crosscheck-coingecko.mjs` repeats it for 50 pools. |
+| How dollar liquidity reads on a sold-into pool | `bad_numbers.liquidity_reading` | `scripts/decompose-cg.mjs 3` prints SOL side, token side and sum for three pools. |
 
 ## Verify a single pool on Solana (two minutes)
 

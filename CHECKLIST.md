@@ -6,7 +6,7 @@ Lens: original insight people would share, accurate and checkable.
 - [x] Original: first post-graduation study; CoinGecko's June 2026 study excluded this part.
 - [x] CoinGecko data at work: months of onchain pool history (since 2026-07-22), live new pools, token pools, attribution on every chart, card and page (tested).
 - [x] Solana at work: graduate proof from the pool account, migration transaction reserves, LP burn, first-crossing transaction and its type.
-- [x] A bad number published with its diagnosis: undetermined share, collector peak 1.65x the chain at the median (200 pools; recomputed on the full sample), CoinGecko liquidity far above the chain.
+- [x] A bad number published with its diagnosis: undetermined share and the collector's own peak liquidity at 1.65x the chain's graduation value at the median (200 pools).
 - [x] A control: the curve-only view versus the chain after graduation.
 - [x] Runs from the README: `npm test`, `node server/server.ts`.
 - [x] Shareable: weekly PNG card with source baked in, X post text, embeddable widget.

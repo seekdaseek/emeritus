@@ -40,7 +40,7 @@ The raw inputs (`data/pools30.csv`, `data/graduates.json`, `data/deep/results.js
 - **Discovery and history.** The collector (LaunchLedger, running since 2026-07-22) discovers every Solana pool through CoinGecko's onchain new-pools feed and follows pools that crossed $5,000 liquidity and $1,000 volume at 1, 7, 30 and 90 days with the onchain pool endpoints. The 41,980 labelled PumpSwap pools and the weekly cohorts in the study come from that history.
 - **Live page.** `lib/live.ts` polls onchain new pools hourly, keeps PumpSwap and Meteora DAMM v2 pools, and for DAMM v2 refreshes values through the pools multi endpoint.
 - **Lookup.** For a mint not in the archive, `lib/lookup.ts` asks the token's pools endpoint to find its pool.
-- **Cross-check.** `scripts/crosscheck-coingecko.mjs` compares CoinGecko's pool liquidity today with the chain for 50 sampled graduates. The result is on the Method page as a bad number.
+- **Reading liquidity.** `scripts/decompose-cg.mjs` splits a pool's reported dollar liquidity into its SOL side and token side for three sampled graduates; the Method page explains why exit depth is read from the SOL side.
 - Without `CG_API_KEY` the app uses the keyless route, for development only. Every chart, card and page carries "Data by CoinGecko" with a link, and a test fails if one does not.
 
 ## How Solana is used
@@ -54,5 +54,5 @@ The graduation records come from our own collector (LaunchLedger), running since
 ## Limits, stated
 
 - Only aggregates and single-mint answers are published. No bulk row export.
-- The label audit's undetermined share and the collector's peak inflation are published on the Method page, not hidden.
+- Our own bad numbers, the undetermined share and the collector's peak inflation, are published on the Method page, not hidden.
 - Venues other than PumpSwap use the collector's labels and are marked unverified.

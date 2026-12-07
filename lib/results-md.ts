@@ -38,7 +38,7 @@ export function renderResults(t: any): string {
   const b = t.bad_numbers;
   L.push(`- Undetermined: ${pct(b.undetermined_share_deep_sample)} of the chain-checked sample could not be classified (public RPC gaps, pools too busy to read back, mid-range reserves).`);
   if (b.dataset_peak_vs_chain_graduation) L.push(`- The dataset's own peak liquidity is ${b.dataset_peak_vs_chain_graduation.median?.toFixed(2)}x the chain's graduation liquidity at the median (n=${b.dataset_peak_vs_chain_graduation.n}); ${pct(b.dataset_peak_vs_chain_graduation.share_above_2x, 0)} are above 2x. This is why headline numbers use chain reserves.`);
-  if (b.coingecko_today_vs_chain) L.push(`- CoinGecko's pool liquidity today is ${b.coingecko_today_vs_chain.median_ratio?.toFixed(1)}x two times the pool's SOL side at the median (n=${b.coingecko_today_vs_chain.n}). ${b.coingecko_today_vs_chain.note}`);
+  if (b.liquidity_reading) { L.push('', '## 9. Reading dollar liquidity', '', b.liquidity_reading.note, '', '| pool | SOL side (USD) | token side (USD) | sum (USD) | reported liquidity (USD) |', '|---|---|---|---|---|'); for (const e of b.liquidity_reading.examples) L.push(`| ${e.label} | ${num(Math.round(e.sol_side_usd))} | ${num(Math.round(e.token_side_usd))} | ${num(Math.round(e.sum_usd))} | ${num(Math.round(e.reported_usd))} |`); }
   L.push('');
   return L.join('\n');
 }

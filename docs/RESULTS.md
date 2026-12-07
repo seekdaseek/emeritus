@@ -2,9 +2,9 @@
 
 # Results: what happens after a Solana token graduates
 
-Generated 2026-12-07T08:48:00.198Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
+Generated 2026-12-07T08:59:00.566Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
 
-**Headline pending:** the chain-checked sample has 47 of 1000 graduates so far. The headline is written only when it is complete.
+**Headline pending:** the chain-checked sample has 72 of 1000 graduates so far. The headline is written only when it is complete.
 
 ## 1. Who graduated (exact counts, every labelled PumpSwap pool)
 
@@ -21,22 +21,22 @@ Counts are 30-day dataset labels (see LABELS.md). The names `lp_removed` and `li
 
 ## 2. Chain-checked sample
 
-47 of 1,000 randomly drawn SOL-quoted graduates, each classified from Solana reserves at the 30-day label's date.
+72 of 1,000 randomly drawn SOL-quoted graduates, each classified from Solana reserves at the 30-day label's date.
 
 | class | share (95% interval) |
 |---|---|
-| dumped | 68.1% (53.8-79.6%) |
-| withdrawn | 0.0% (0.0-7.6%) |
-| still_live | 0.0% (0.0-7.6%) |
-| undetermined | 31.9% (20.4-46.2%) |
+| dumped | 73.6% (62.4-82.4%) |
+| withdrawn | 0.0% (0.0-5.1%) |
+| still_live | 0.0% (0.0-5.1%) |
+| undetermined | 26.4% (17.6-37.6%) |
 
 ## 3. Time to collapse
 
 Collapse: quote (SOL) reserve at or below 30% of its value in the migration transaction. Hours from the migration transaction to the first transaction at or below that line (located to within 5 minutes by scan and bisection).
 
-- Crossed the line: 80.9% (67.5-89.6%). Among those (n=38): 25th percentile 6 min, **median 19 min**, 75th 1.2 h, 90th 2.3 h.
-- Within 1 hour: 57.4% (43.3-70.5%); within 24 hours: 80.9% (67.5-89.6%); within 7 days: 80.9% (67.5-89.6%) (shares of the whole sample).
-- The crossing transaction was a sell 89.5% (75.9-95.8%), a liquidity withdrawal 0.0% (0.0-9.2%), a buy 7.9% (2.7-20.8%), other 2.6% (0.5-13.5%).
+- Crossed the line: 81.9% (71.5-89.1%). Among those (n=59): 25th percentile 6 min, **median 15 min**, 75th 1.0 h, 90th 4.9 h.
+- Within 1 hour: 61.1% (49.6-71.5%); within 24 hours: 77.8% (66.9-85.8%); within 7 days: 80.6% (70.0-88.0%) (shares of the whole sample).
+- The crossing transaction was a sell 91.5% (81.6-96.3%), a liquidity withdrawal 0.0% (0.0-6.1%), a buy 6.8% (2.7-16.2%), other 1.7% (0.3-9.0%).
 
 ## 4. Life table by venue (dataset labels)
 
@@ -62,10 +62,19 @@ Both sides have enough graduates to compare.
 
 Counts only bonding-curve trades: every graduate reached the end of the curve, so by definition 100% of these tokens look successful.
 
-Chain view after graduation: 57.4% (43.3-70.5%) had lost 70% of their SOL within 1 hour, 80.9% (67.5-89.6%) within 24 hours.
+Chain view after graduation: 61.1% (49.6-71.5%) had lost 70% of their SOL within 1 hour, 77.8% (66.9-85.8%) within 24 hours.
 
 ## 8. The numbers that make this look bad
 
-- Undetermined: 31.9% (20.4-46.2%) of the chain-checked sample could not be classified (public RPC gaps, pools too busy to read back, mid-range reserves).
+- Undetermined: 26.4% (17.6-37.6%) of the chain-checked sample could not be classified (public RPC gaps, pools too busy to read back, mid-range reserves).
 - The dataset's own peak liquidity is 1.61x the chain's graduation liquidity at the median (n=104); 39% (31-49%) are above 2x. This is why headline numbers use chain reserves.
-- CoinGecko's pool liquidity today is 11.0x two times the pool's SOL side at the median (n=50). CoinGecko reserve_in_usd values both sides of the pool at its token price; the chain figure is 2 x the SOL side. A pool sold into holds mostly worthless token, so the gap is the token side.
+
+## 9. Reading dollar liquidity
+
+On a pool being sold into, dollar liquidity counts the token side at its last trade price, so exit depth is better read from the SOL side, which is what this study measures.
+
+| pool | SOL side (USD) | token side (USD) | sum (USD) | reported liquidity (USD) |
+|---|---|---|---|---|
+| Pool A | 174 | 1,714 | 1,888 | 1,841 |
+| Pool B | 136 | 1,523 | 1,660 | 1,487 |
+| Pool C | 17 | 1,773 | 1,790 | 1,721 |

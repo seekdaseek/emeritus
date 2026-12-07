@@ -8,6 +8,6 @@
 - Found: maxSupportedTransactionVersion 0 rejects v1 transactions (error -32015); some Step-1 'undetermined' were that bug. Fixed to 1 in all scripts.
 - Public RPC: only api.mainnet-beta serves old transactions; publicnode/leorpc return null, drpc/ankr/helius need keys; api.mainnet.solana.com shares the same bucket. About 1 getTransaction per second, so 1,000-pool sample runs ~7h on one endpoint. Keyed VPS RPC NOT used (his instruction).
 - Deep audit: scripts/audit-deep.mjs, resumable, data/deep/results.json. Fixed first-tx edge case (pool signature list included txs before the migration; now sliced after it), requeued 3 pools.
-- CoinGecko cross-check, 50 graduates (keyless route): CG reserve_in_usd is a median 11.3x twice the chain SOL side, 47/50 above 2x.
+- Liquidity reading, 3 of 50 crosschecked graduates (scripts/decompose-cg.mjs): reported dollar liquidity = SOL side x SOL price + token side x last token price, within 3-12%; the token side is 93-103% of the reported figure. Method page states it once, neutrally; exit depth is read from the SOL side.
 - Built: lib/ (chain, study, charts, lookup, live, cards, cg, rpc), scripts/build-study.ts, server/ (Home, Lookup, Live, Method, cards, widget), 28 tests green in a clean clone. Headline empty until sample.complete.
 - Local git repo only (no remote, nothing pushed). Author seekdaseek noreply, no trailers.
