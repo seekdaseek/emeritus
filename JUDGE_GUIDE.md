@@ -1,0 +1,34 @@
+# Judge guide: check every headline number in five minutes
+
+No number on the site is typed by hand. Each comes from `server/data/tables.json` (aggregates, committed), written by `node scripts/build-study.ts`. Open it with `jq` or any viewer. The first column is what the site says.
+
+| site says | tables.json path | how to check it yourself |
+|---|---|---|
+| Headline count and sentence | `headline.count`, `headline.of`, `headline.sentence` | Equals `deep.classes.dumped.k` of `deep.n`. `lib/study.ts` function `headline` is 8 lines. Empty until `sample.complete` is true. |
+| "Sold into, not pulled" | `deep.classes.withdrawn` | Withdrawn share with its 95% interval. Open any withdraw transaction found in the sample on a block explorer (see below). |
+| Median hours to lose 70% of SOL | `deep.collapse.hours_from_migration.median` | Pick any pool, open its migration transaction and the crossing transaction on Solscan. The difference in block time is the figure for that pool (within 5 minutes). |
+| Graduates are proven, not guessed | `population.graduates.n`, `population.share_of_suffix_pools_that_are_graduates` | In a pool account the `creator` field (bytes 11-43) equals PDA("pool-authority", mint) under program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P. `tests/chain.test.ts` reproduces it for a real pool. |
+| Life curve (1/7/30/90 days) | `life_curve[]` | Counts of 30-day labels for graduates: `population.graduates.by_label30`. Label rules: `docs/LABELS.md`. |
+| Weekly cards | `weekly[]` | `decided7` and `sold_off7` for the week on the card. |
+| Undetermined share | `bad_numbers.undetermined_share_deep_sample` | Shown on the Method page; `deep.classes.undetermined`. |
+| Collector peak vs chain | `bad_numbers.dataset_peak_vs_chain_graduation.median` | `scripts/summarize-audit.mjs` on the 200-pool audit prints it. |
+| CoinGecko liquidity vs chain | `bad_numbers.coingecko_today_vs_chain` | `scripts/crosscheck-coingecko.mjs` repeats it for 50 pools. |
+
+## Verify a single pool on Solana (two minutes)
+
+1. Take any mint, paste it into /lookup. It shows the pool address and whether it is a graduate.
+2. Open the pool on Solscan. The first transaction on its LP mint is a pump.fun `MigrateV2` that creates the pool; the reserves in it are the baseline.
+3. The LP mint has no `Withdraw` for a graduate, and its supply is 0: burned.
+4. In the pool's transaction list, the first transaction after which the SOL vault is at or below 30% of the baseline is the crossing. Its instruction is `Sell` for almost every graduate.
+
+## Run the tests
+
+```
+npm install && npm test
+```
+
+28 tests, no network: study numbers on a fixture with hand-counted answers, the graduate test on a real pool, a recorded withdraw transaction and a recorded sell transaction, lookup parsing, the live tracker, attribution on every chart and page, and that the public endpoints leak no pool or mint addresses.
+
+## What is not claimed
+
+Venues other than PumpSwap use the collector's labels and are marked unverified. Authority and holder data exist only for pools enriched since 31 Oct 2026, so no survivor pattern is claimed. The before/after BOOST comparison is stated as not comparable when the pre-Jul-29 side is small.

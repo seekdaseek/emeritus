@@ -1,0 +1,58 @@
+# emeritus
+
+**What happens after a Solana token graduates.** CoinGecko's June 2026 study of 18.67M pump.fun tokens counted bonding-curve trades only and said so. emeritus measures the part it excluded: the tokens that made it out to PumpSwap, followed on chain.
+
+Live: https://emeritus.ochinimus.app (headline and screenshots are added when the 1,000-graduate chain sample finishes)
+
+## The finding
+
+The headline on the home page is machine-written from the finished sample (`data/tables.json`, `docs/RESULTS.md`). Direction, measured on the first 200 pools: a pump.fun graduate's liquidity is almost never pulled. Its LP is burned in the migration transaction, so nobody can withdraw it. The SOL leaves because holders sell into the pool. Creator withdrawals belong to pools created directly for a pump.fun mint, which are not graduates. The numbers and intervals are in `docs/AUDIT-LABELS.md` and, for the full sample, `docs/RESULTS.md`.
+
+## What is in the repo
+
+| path | what |
+|---|---|
+| `lib/chain.ts` | PumpSwap pool parsing and the graduate test: pool created by pump.fun's migration authority PDA for its own mint |
+| `lib/study.ts`, `scripts/build-study.ts` | the study: life tables, time to collapse, chain classes, cohorts, control, bad numbers. Writes `docs/RESULTS.md` and `data/tables.json` (aggregates only) |
+| `scripts/audit-deep.mjs` | chain audit of a random 1,000-graduate sample (reserves at the migration, at day 30, and the first crossing of 30%) |
+| `scripts/flag-graduates.mjs`, `scripts/audit-labels.mjs` | graduate flag for every labelled PumpSwap pool; the first 200-pool audit |
+| `server/` | the site: Home, Lookup, Live, Method, share cards, widget |
+| `lib/lookup.ts`, `lib/live.ts`, `lib/cards.ts`, `lib/charts.ts` | lookup, hourly live tracker, PNG cards, SVG charts |
+| `docs/LABELS.md`, `docs/AUDIT-LABELS.md`, `docs/RESULTS.md` | label rules in plain words, the label audit, machine-written results |
+| `JUDGE_GUIDE.md` | every headline number to its source, checkable in five minutes |
+
+## Run it
+
+Node 22.18 or newer (TypeScript runs without a build step).
+
+```
+npm install
+npm test                     # 28 tests, no network
+node scripts/build-study.ts  # needs the data/ files (see below), writes tables.json and RESULTS.md
+cp server/env.example.txt .env   # then set values; the app reads real environment variables
+PORT=3051 LIVE=0 node server/server.ts
+```
+
+The raw inputs (`data/pools30.csv`, `data/graduates.json`, `data/deep/results.json`) are not in the repo: they are derived from CoinGecko pool data, whose terms forbid redistributing it. `server/data/tables.json` (aggregates only) is committed, so the site and the tests run from a clean clone. Regenerating from scratch needs the LaunchLedger collector database; `scripts/*.sql` show the exports.
+
+## How CoinGecko API is used
+
+- **Discovery and history.** The collector (LaunchLedger, running since 2026-07-22) discovers every Solana pool through CoinGecko's onchain new-pools feed and follows pools that crossed $5,000 liquidity and $1,000 volume at 1, 7, 30 and 90 days with the onchain pool endpoints. The 41,980 labelled PumpSwap pools and the weekly cohorts in the study come from that history.
+- **Live page.** `lib/live.ts` polls onchain new pools hourly, keeps PumpSwap and Meteora DAMM v2 pools, and for DAMM v2 refreshes values through the pools multi endpoint.
+- **Lookup.** For a mint not in the archive, `lib/lookup.ts` asks the token's pools endpoint to find its pool.
+- **Cross-check.** `scripts/crosscheck-coingecko.mjs` compares CoinGecko's pool liquidity today with the chain for 50 sampled graduates. The result is on the Method page as a bad number.
+- Without `CG_API_KEY` the app uses the keyless route, for development only. Every chart, card and page carries "Data by CoinGecko" with a link, and a test fails if one does not.
+
+## How Solana is used
+
+Solana is the source of the headline numbers, not decoration. For every sampled graduate the audit reads, from finalized transactions: the pump.fun migration transaction (the SOL and token reserves at graduation), the LP mint (burned, or withdrawn), the pool's vault balances at day 30, and the first transaction that took the SOL side to 30% or less, with its type (sell, buy or withdraw). Lookup reads the pool account, LP supply, vault balance and mint and freeze authority live. Graduate status itself is a Solana fact: the pool account's creator is the pump program's `pool-authority` PDA, an address only that program can sign for.
+
+## Disclosure
+
+The graduation records come from our own collector (LaunchLedger), running since 22 July 2026 on CoinGecko's onchain API. Everything in this repository was built from 1 December 2026 for Long Tail. CoinGecko's June 2026 study is the starting point; this measures the part it excluded.
+
+## Limits, stated
+
+- Only aggregates and single-mint answers are published. No bulk row export.
+- The label audit's undetermined share and the collector's peak inflation are published on the Method page, not hidden.
+- Venues other than PumpSwap use the collector's labels and are marked unverified.

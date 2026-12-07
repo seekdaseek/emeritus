@@ -1,0 +1,84 @@
+// HTML pages. Everything user-visible is generated from tables.json (machine-written) or the docs.
+import { esc, md } from '../lib/html.ts';
+import { barChart, histChart, weeklyChart, CG_URL } from '../lib/charts.ts';
+
+const CSS = `:root{--ink:#1b1b18;--mute:#6b6a63;--bg:#f6f4ee;--card:#fff;--rule:#d9d6cc;--red:#c2410c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{border-bottom:1px solid var(--rule);background:var(--card)}header .in,main,footer .in{max-width:980px;margin:0 auto;padding:0 20px}
+header .in{display:flex;gap:24px;align-items:center;height:56px}.brand{font-weight:700;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+nav a{color:var(--mute);text-decoration:none;margin-right:18px}nav a[aria-current]{color:var(--ink);border-bottom:2px solid var(--red);padding-bottom:4px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:40px 0 12px}h2{margin:40px 0 8px;font-size:22px}p,li{max-width:70ch}
+.hero{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:28px;margin:28px 0}.hero .n{font-size:clamp(48px,10vw,88px);font-weight:800;color:var(--red);line-height:1}
+.hero .s{font-size:20px;margin:10px 0 0;max-width:34ch}.empty{color:var(--mute);font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px}
+svg.chart{width:100%;height:auto}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left}
+code{background:#ece9df;padding:1px 5px;border-radius:4px;font-size:.9em}input[type=text]{width:100%;padding:12px;font:inherit;border:1px solid var(--rule);border-radius:8px}
+button{padding:11px 18px;font:inherit;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:10px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;background:#ece9df}.sold_off{background:#fde4d6;color:#9a3412}.holding{background:#dcfce7;color:#166534}
+footer{margin-top:60px;border-top:1px solid var(--rule);padding:18px 0;color:var(--mute);font-size:14px}a{color:#1d4ed8}`;
+
+const NAV: [string, string][] = [['/', 'Home'], ['/lookup', 'Lookup'], ['/live', 'Live'], ['/method', 'Method']];
+export function layout(title: string, path: string, body: string) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · emeritus</title><meta name="description" content="What happens after a Solana token graduates, measured from chain reserves."><style>${CSS}</style></head><body>
+<header><div class="in"><a class="brand" href="/">emeritus</a><nav>${NAV.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div></header>
+<main>${body}</main><footer><div class="in"><a href="${CG_URL}" rel="noopener">Data by CoinGecko</a> · Solana RPC · graduation records from the LaunchLedger collector (since 2026-07-22) · built for CoinGecko's Long Tail hackathon</div></footer></body></html>`;
+}
+
+const pct = (r: any, d = 0) => (r?.p == null ? 'n/a' : `${(r.p * 100).toFixed(d)}%`);
+export function home(t: any, cohort: any | null) {
+  const h = t.headline;
+  const hero = h
+    ? `<div class="hero"><div class="n">${h.count.toLocaleString('en-US')}</div><p class="s">${esc(h.sentence)}</p></div>`
+    : `<div class="hero"><p class="empty">Headline pending: the chain-checked sample has ${t.sample.done} of ${t.sample.target} graduates. It is written from the finished sample, not before.</p></div>`;
+  const life = barChart('Graduates sold off, by days after graduating', t.life_curve.map((x: any) => ({ label: `${x.horizon_days} d`, p: x.sold_off.p, lo: x.sold_off.lo, hi: x.sold_off.hi, n: x.decided })));
+  const bins = histChart('When the SOL left: hours from graduation to losing 70%', t.deep.collapse.bins);
+  const wk = weeklyChart('Share sold off 7 days later, by graduation week', t.weekly.filter((w: any) => w.decided7 >= 30).map((w: any) => ({ label: w.week, p: w.sold_off7.p, n: w.decided7 })));
+  const card = cohort ? `<div class="card"><h3 style="margin-top:0">This week's graduates, 7 days later</h3><p>Week of ${esc(cohort.week)}: ${pct(cohort.sold_off7)} of ${cohort.decided7.toLocaleString('en-US')} graduates sold off a week later.</p><p><a href="/card/weekly.png">Share card (PNG)</a> · <a href="/card/weekly.txt">X post text</a></p></div>` : '';
+  return layout('After graduation', '/', `<h1>What happens after a Solana token graduates</h1><p>CoinGecko's June 2026 study of 18.67M pump.fun tokens counted only the bonding curve. We follow the ones that made it out, on chain, after they reach PumpSwap.</p>${hero}
+<div class="grid"><div class="card">${life}</div><div class="card">${bins}</div></div><div class="grid" style="margin-top:16px"><div class="card">${wk}</div>${card}</div>
+<p style="margin-top:24px"><a href="/lookup">Paste a mint</a> to see where it sits, or <a href="/method">read how this was measured</a>, including the numbers that make it look bad.</p>`);
+}
+
+export function lookupPage() {
+  return layout('Lookup', '/lookup', `<h1>Lookup a mint</h1><p>Paste a Solana token mint. If it graduated from pump.fun you get its graduation, its outcome so far, the odds for graduates like it, and its liquidity facts read from Solana now.</p>
+<form id="f"><input type="text" id="m" placeholder="Token mint address" autocomplete="off" spellcheck="false"><button>Look up</button></form><div id="out" class="card" style="margin-top:20px" hidden></div>
+<script>
+const f=document.getElementById('f'),o=document.getElementById('out');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+f.addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('m').value.trim();o.hidden=false;o.textContent='Reading chain…';
+const r=await fetch('/api/lookup?mint='+encodeURIComponent(m));const j=await r.json();let h='';
+if(!j.valid){h='<p>'+esc(j.message||'Not a valid address.')+'</p>'}else{
+h+='<p><strong>'+(j.graduate===true?'Pump.fun graduate':j.graduate===false?'Not a pump.fun graduate':'Graduation not tested')+'</strong>'+(j.graduated_at?' · created '+esc(j.graduated_at.slice(0,10)):'')+(j.venue?' · '+esc(j.venue):'')+'</p>';
+if(j.outcome_so_far){h+='<ul>'+Object.entries(j.outcome_so_far).filter(([k,v])=>v).map(([k,v])=>'<li>after '+esc(k)+': <code>'+esc(v.label)+'</code> ('+esc(v.plain)+')</li>').join('')+'</ul>'}
+if(j.cohort_odds){const c=j.cohort_odds;h+='<p><strong>Graduates like this one</strong> ('+esc(c.basis)+', '+c.decided.toLocaleString()+' pools): '+Math.round(c.sold_off.p*100)+'% had sold off by day 30 ('+Math.round(c.sold_off.lo*100)+'-'+Math.round(c.sold_off.hi*100)+'%), '+Math.round(c.active.p*1000)/10+'% were still trading.</p>';
+if(j.chain_checked_typical&&j.chain_checked_typical.median_hours_to_lose_70pct_of_sol!=null)h+='<p>On chain, half of graduates had lost 70% of their SOL within '+(j.chain_checked_typical.median_hours_to_lose_70pct_of_sol<1?Math.round(j.chain_checked_typical.median_hours_to_lose_70pct_of_sol*60)+' minutes':j.chain_checked_typical.median_hours_to_lose_70pct_of_sol.toFixed(1)+' hours')+' of graduating.</p>'}
+if(j.chain){h+='<ul><li>LP: '+esc(j.chain.lp_status)+'</li><li>SOL in the pool now: '+esc(j.chain.quote_sol_now??'n/a')+'</li><li>Mint authority: '+esc(j.chain.mint_authority??'n/a')+'</li><li>Freeze authority: '+esc(j.chain.freeze_authority??'n/a')+'</li></ul>'}
+if(j.message)h+='<p>'+esc(j.message)+'</p>';if(j.errors&&j.errors.length)h+='<p class="empty">Partial result: '+esc(j.errors.join('; '))+'</p>';}
+h+='<p style="color:#6b6a63;font-size:14px"><a href="https://www.coingecko.com/en/api">Data by CoinGecko</a> · Solana RPC</p>';o.innerHTML=h});
+</script>`);
+}
+
+export function livePage(v: any) {
+  const rows = v.pools.map((p: any) => `<tr><td><code>${esc(p.mint.slice(0, 6))}…${esc(p.mint.slice(-6))}</code></td><td>${esc(p.venue)}${p.graduation_verified ? '' : ' (graduation unverified)'}</td><td>${p.age_hours} h</td><td><span class="pill ${esc(p.status)}">${esc(p.status.replace('_', ' '))}</span></td><td>${p.sol_remaining_pct == null ? 'n/a' : p.sol_remaining_pct + '%'}</td><td>${p.hours_to_sold_off ?? ''}</td></tr>`).join('');
+  return layout('Live', '/live', `<h1>This week's graduates</h1><p>Week of ${esc(v.week)}. New PumpSwap and Meteora DAMM v2 pools from CoinGecko's new-pools feed, graduates proven from the pool account, followed forward and re-read every hour. Status <code>sold off</code> means the SOL side fell to 30% or less of its first reading.</p>
+<p>${v.tracked} tracked, ${v.verified_graduates} proven graduates. ${Object.entries(v.by_status).map(([k, n]) => `${esc(k.replace('_', ' '))}: ${n}`).join(' · ') || 'No pools yet.'}${v.updated ? ` · updated ${new Date(v.updated * 1000).toISOString().slice(0, 16)}Z` : ''}</p>
+<div class="card tw"><table><thead><tr><th>Mint</th><th>Venue</th><th>Age</th><th>Status</th><th>SOL left</th><th>Hours to sold off</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">Waiting for the first poll.</td></tr>'}</tbody></table></div>
+<p style="color:#6b6a63;font-size:14px"><a href="${CG_URL}">Data by CoinGecko</a></p>`);
+}
+
+export function methodPage(t: any, docs: { labels: string; audit: string; results: string }) {
+  const b = t.bad_numbers, un = t.deep.undetermined_share;
+  const bad = `<h2>The numbers that make this look bad</h2><ul>
+<li><strong>${pct(un)} undetermined.</strong> Of ${t.deep.n} chain-checked graduates, ${un.k} could not be classified: public RPC gaps, pools too busy to read back to day 30, or reserves in between. They are excluded from every rate and shown here.</li>
+${b.dataset_peak_vs_chain_graduation ? `<li><strong>${b.dataset_peak_vs_chain_graduation.median?.toFixed(2)}x.</strong> The collector's own peak liquidity is ${b.dataset_peak_vs_chain_graduation.median?.toFixed(2)}x the chain's graduation liquidity at the median (${pct(b.dataset_peak_vs_chain_graduation.share_above_2x)} are above 2x). So headline numbers use chain reserves, not the collector's dollar figures.</li>` : ''}
+${b.coingecko_today_vs_chain ? `<li><strong>${b.coingecko_today_vs_chain.median_ratio?.toFixed(0)}x.</strong> For ${b.coingecko_today_vs_chain.n} graduates checked against CoinGecko today, its reported pool liquidity is ${b.coingecko_today_vs_chain.median_ratio?.toFixed(0)}x twice the SOL side at the median. CoinGecko values the whole pool at its token price; for a pool sold into, almost all of that is the token side nobody can sell for SOL.</li>` : ''}</ul>`;
+  const ctl = `<h2>The control</h2><p>${esc(t.control.curve_only_view)} Applied to the same graduates, that view says 100% survive. On chain, ${pct(t.control.after_graduation_chain.crossed_within_24h)} of the sampled graduates had lost 70% of their SOL within 24 hours. The curve-only method cannot see this because it stops where this study starts.</p>`;
+  const disc = `<h2>Disclosure</h2><p>The graduation records come from our own collector (LaunchLedger), running since 22 July 2026 on CoinGecko's onchain API. Everything in the emeritus repository was built from 1 December 2026 for Long Tail. CoinGecko's June 2026 study is the starting point: it counted bonding-curve trades only, and this measures the part it excluded. Only aggregates are published; CoinGecko data is not redistributed.</p>`;
+  return layout('Method', '/method', `<h1>Method</h1><p>Graduate means proven: the PumpSwap pool was created by pump.fun's migration authority for its own mint, read from the pool account. Collapse means the pool's SOL reserve fell to 30% or less of its value in the migration transaction, read from Solana.</p>${disc}${bad}${ctl}<h2>Results</h2>${md(docs.results)}<h2>Label rules</h2>${md(docs.labels)}<h2>Label audit</h2>${md(docs.audit)}`);
+}
+
+export function widgetPage(t: any) {
+  const h = t.headline;
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}body{background:transparent}.hero{margin:0}</style>
+<div class="hero"><div class="n">${h ? h.count.toLocaleString('en-US') : '…'}</div><p class="s">${h ? esc(h.sentence) : 'Headline pending.'}</p><p><a href="/" target="_top">emeritus</a> · <a href="${CG_URL}" target="_blank" rel="noopener">Data by CoinGecko</a></p></div>`;
+}

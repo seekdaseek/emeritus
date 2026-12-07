@@ -1,0 +1,44 @@
+// Renders docs/RESULTS.md from tables.json. Machine-written: edit lib/results-md.ts or the data, never the output.
+const pct = (r: any, d = 1) => (r && r.p != null ? `${(r.p * 100).toFixed(d)}% (${(r.lo * 100).toFixed(d)}-${(r.hi * 100).toFixed(d)}%)` : 'n/a');
+const num = (n: any) => (typeof n === 'number' ? n.toLocaleString('en-US') : 'n/a');
+const hrs = (h: number | null) => (h == null ? 'n/a' : h < 1 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`);
+
+export function renderResults(t: any): string {
+  const p = t.population, d = t.deep, L: string[] = [];
+  L.push('<!-- MACHINE-WRITTEN by scripts/build-study.ts from data/tables.json. Do not edit by hand. -->', '', '# Results: what happens after a Solana token graduates', '');
+  L.push(`Generated ${t.generated}. ${t.attribution}`, '');
+  L.push(t.headline ? `**${t.headline.sentence}**` : `**Headline pending:** the chain-checked sample has ${d.n} of ${d.target} graduates so far. The headline is written only when it is complete.`, '');
+  L.push('## 1. Who graduated (exact counts, every labelled PumpSwap pool)', '');
+  L.push(`- Labelled PumpSwap pools: ${num(p.labelled_pools)}. Proven pump.fun graduates (pool created by the migration authority): ${num(p.graduates.n)}, of which SOL-quoted ${num(p.graduates.sol_quoted)}.`);
+  L.push(`- Pools whose mint ends in "pump": ${num(p.suffix_pools.n)}; graduates among them: ${pct(p.share_of_suffix_pools_that_are_graduates)}. The suffix is not a graduate test.`, '');
+  L.push('| group | pools | lp_removed | liquidity_collapsed | inactive | active |', '|---|---|---|---|---|---|');
+  const row = (n: string, g: any, c: any) => L.push(`| ${n} | ${num(g)} | ${num(c.lp_removed)} | ${num(c.liquidity_collapsed)} | ${num(c.inactive)} | ${num(c.active)} |`);
+  row('graduates (SOL)', p.graduates.sol_quoted, p.graduates.by_label30);
+  row('"pump" suffix, not graduates', p.pump_suffix_not_graduates.n, p.pump_suffix_not_graduates.by_label30);
+  row('other, not graduates', p.other_not_graduates.n, p.other_not_graduates.by_label30);
+  L.push('', 'Counts are 30-day dataset labels (see LABELS.md). The names `lp_removed` and `liquidity_collapsed` describe a fall in dollar value, not who caused it.', '');
+  L.push('## 2. Chain-checked sample', '');
+  L.push(`${num(d.n)} of ${num(d.target)} randomly drawn SOL-quoted graduates, each classified from Solana reserves at the 30-day label's date.`, '');
+  L.push('| class | share (95% interval) |', '|---|---|');
+  for (const c of ['dumped', 'withdrawn', 'still_live', 'undetermined']) L.push(`| ${c} | ${pct(d.classes[c])} |`);
+  L.push('', '## 3. Time to collapse', '', `Collapse: ${d.collapse.definition}. Hours from the migration transaction to the first transaction at or below that line (located to within 5 minutes by scan and bisection).`, '');
+  const h = d.collapse.hours_from_migration;
+  L.push(`- Crossed the line: ${pct(d.collapse.crossed)}. Among those (n=${h.n}): 25th percentile ${hrs(h.p25)}, **median ${hrs(h.median)}**, 75th ${hrs(h.p75)}, 90th ${hrs(h.p90)}.`);
+  L.push(`- Within 1 hour: ${pct(d.collapse.crossed_within.h1)}; within 24 hours: ${pct(d.collapse.crossed_within.h24)}; within 7 days: ${pct(d.collapse.crossed_within.h168)} (shares of the whole sample).`);
+  const ct = d.collapse.crossing_transaction;
+  L.push(`- The crossing transaction was a sell ${pct(ct.sell)}, a liquidity withdrawal ${pct(ct.withdraw)}, a buy ${pct(ct.buy)}, other ${pct(ct.other)}.`, '');
+  L.push('## 4. Life table by venue (dataset labels)', '', 'Graduation is chain-proven only for PumpSwap. Other venues use the dataset labels as they are, so read them as upper bounds on how much was sold off.', '');
+  L.push('| venue | 1d sold off | 7d | 30d | 90d |', '|---|---|---|---|---|');
+  L.push(`| PumpSwap graduates (proven) | ${t.life_curve.map((x: any) => pct(x.sold_off, 0)).join(' | ')} |`);
+  for (const [dex, v] of Object.entries(t.venue_life) as any) { if (dex === 'pumpswap') continue; L.push(`| ${dex} (unverified) | ${v.map((x: any) => pct(x.sold_off, 0)).join(' | ')} |`); }
+  L.push('', '## 5. Survivors', '', `Graduates still active at 30 days: ${num(t.survivors.active.n)}. Median liquidity at graduation $${num(Math.round(t.survivors.active.median_t0_liquidity_usd || 0))} against $${num(Math.round(t.survivors.others.median_t0_liquidity_usd || 0))} for the rest. Authority data exists for only ${num(t.survivors.active.with_authority_data)} survivors (collector enrichment began Oct 31), too few to claim a pattern.`, '');
+  L.push('## 6. Before and after pump.fun BOOST (Jul 29 2026)', '', t.boost.note, '');
+  L.push('## 7. Control: the curve-only view', '', t.control.curve_only_view, '', `Chain view after graduation: ${pct(t.control.after_graduation_chain.crossed_within_1h)} had lost 70% of their SOL within 1 hour, ${pct(t.control.after_graduation_chain.crossed_within_24h)} within 24 hours.`, '');
+  L.push('## 8. The numbers that make this look bad', '');
+  const b = t.bad_numbers;
+  L.push(`- Undetermined: ${pct(b.undetermined_share_deep_sample)} of the chain-checked sample could not be classified (public RPC gaps, pools too busy to read back, mid-range reserves).`);
+  if (b.dataset_peak_vs_chain_graduation) L.push(`- The dataset's own peak liquidity is ${b.dataset_peak_vs_chain_graduation.median?.toFixed(2)}x the chain's graduation liquidity at the median (n=${b.dataset_peak_vs_chain_graduation.n}); ${pct(b.dataset_peak_vs_chain_graduation.share_above_2x, 0)} are above 2x. This is why headline numbers use chain reserves.`);
+  if (b.coingecko_today_vs_chain) L.push(`- CoinGecko's pool liquidity today is ${b.coingecko_today_vs_chain.median_ratio?.toFixed(1)}x two times the pool's SOL side at the median (n=${b.coingecko_today_vs_chain.n}). ${b.coingecko_today_vs_chain.note}`);
+  L.push('');
+  return L.join('\n');
+}

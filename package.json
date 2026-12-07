@@ -1,0 +1,16 @@
+{
+  "name": "emeritus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "What happens after a Solana token graduates: post-graduation outcomes of pump.fun graduates, measured from chain reserves.",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "study": "node scripts/build-study.ts",
+    "start": "node server/server.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.8.0",
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
