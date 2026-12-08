@@ -6,6 +6,13 @@
 
 Live: https://emeritus.ochinimus.app
 
+## Screenshots
+
+![Home: the headline sentence and the sample it names](docs/screenshots/home-headline.jpg)
+![Home: the collapse chart, with population, source and definition under the title](docs/screenshots/home-charts.jpg)
+![Method: what CoinGecko supplies and what Solana supplies, then the numbers that make this look bad](docs/screenshots/method.jpg)
+![Lookup: a pump.fun graduate read live from Solana](docs/screenshots/lookup.jpg)
+
 ## The finding
 
 The headline on the home page is machine-written from the finished sample (`data/tables.json`, `docs/RESULTS.md`). Direction, measured on the first 200 pools: a pump.fun graduate's liquidity is almost never pulled. Its LP is burned in the migration transaction, so nobody can withdraw it. The SOL leaves because holders sell into the pool. Creator withdrawals belong to pools created directly for a pump.fun mint, which are not graduates. The numbers and intervals are in `docs/AUDIT-LABELS.md` and, for the full sample, `docs/RESULTS.md`.
@@ -21,6 +28,7 @@ The headline on the home page is machine-written from the finished sample (`data
 | `server/` | the site: Home, Lookup, Live, Method, share cards, widget |
 | `lib/lookup.ts`, `lib/live.ts`, `lib/cards.ts`, `lib/charts.ts` | lookup, hourly live tracker, PNG cards, SVG charts |
 | `docs/LABELS.md`, `docs/AUDIT-LABELS.md`, `docs/RESULTS.md` | label rules in plain words, the label audit, machine-written results |
+| `ops/start.sh`, `scripts/healthcheck.sh` | PM2 start from the box's env file; health check that fails loudly |
 | `JUDGE_GUIDE.md` | every headline number to its source, checkable in five minutes |
 
 ## Run it
@@ -31,7 +39,7 @@ Node 22.18 or newer (TypeScript runs without a build step).
 npm install
 npm test                     # 30 tests, no network
 node scripts/build-study.ts  # needs the data/ files (see below), writes tables.json and RESULTS.md
-cp server/env.example.txt .env   # then set values; the app reads real environment variables
+cp server/.env.example .env   # then set values; the app reads real environment variables
 PORT=3051 LIVE=0 node server/server.ts
 ```
 
