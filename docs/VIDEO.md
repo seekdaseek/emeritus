@@ -1,11 +1,13 @@
-# Video shot list (3 minutes, his voice)
+# Video shot list (under 3:00, his voice, script in docs/VOICEOVER.md)
 
-Record after the audit passes and the headline is set. Screen on https://emeritus.ochinimus.app.
+Record after the audit passes. Screen on https://emeritus.ochinimus.app in Brave, window about 1470 px wide. Run scripts/healthcheck.sh first: it must print "health ok". Read the numbers off the live page, not from this file.
 
-1. 0:00-0:20 Home. Read the headline sentence aloud (one count, one sentence). "CoinGecko's own study stopped at graduation. This starts there."
-2. 0:20-0:55 The collapse-time chart: when the SOL left. Median and the share inside one hour. Say the control: the curve-only view says 100% survive.
-3. 0:55-1:30 Method page, "The numbers that make this look bad": the undetermined share, our own collector's peak against the chain's graduation value. Say why headline numbers use SOL reserves from the chain, and how dollar liquidity reads on a pool being sold into.
-4. 1:30-2:05 Lookup: paste a graduate's mint. Show outcome so far, cohort odds, "LP burned at migration", authorities revoked. Paste a non-graduate: the page says so and says its LP can be withdrawn.
-5. 2:05-2:35 Live: this week's graduates with sold-off status and hours to sold off. Show one row's hours against the migration time on a block explorer.
-6. 2:35-2:55 Share card (PNG) and the embeddable widget.
-7. 2:55-3:00 Repo, JUDGE_GUIDE: every number to its source. Credit: Data by CoinGecko.
+1. 0:00-0:30 Home, headline card. Read the sentence aloud (it names the sample, the dates and the 30-day horizon). Say "sold into, not rugged".
+2. 0:30-1:00 The collapse chart ("When price collapsed"). Point at the subtitle: 837 chain-measured graduates, Solana vault balances, 9% price line. Say 47% in 15 minutes, 93% in a day. Say the control: the curve-only view says 100% survive.
+3. 1:00-1:30 The two labelled charts, then the "Why the labelled charts read lower" line. Point at each subtitle (population, source, definition) and at the 90 d note. Say 717 against 829 on the same 837 pools.
+4. 1:30-2:00 Method page, "The numbers that make this look bad": 163 of 1,000 not in the headline, the 1.6x collector peak. Then "A second source for liquidity removals": 3 pools, same hashes.
+5. 2:00-2:20 Lookup: paste a graduate's mint (pick one from the Live page, so it is current). Show outcome so far, cohort odds, LP burned, authorities. Paste a non-graduate: the page says so.
+6. 2:20-2:35 Live: this week's graduates, status on the 9% price line, "Exit liquidity left (SOL)" as its own column. If no PumpSwap graduate row has moved yet, say that plainly; do not stage one. Then the weekly share card (PNG).
+7. 2:35-2:50 Repo and JUDGE_GUIDE.md: every number to its source. End on the footer: Data by CoinGecko.
+
+Do not show: the .env, the key, the VPS terminal, ll.db.
