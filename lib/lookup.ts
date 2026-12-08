@@ -55,7 +55,7 @@ export async function lookup(mint: string, d: LookupDeps) {
     const week = weekStart(created);
     const liq = t0liq ?? d.tables.cohort_odds.edges[1];
     out.cohort_odds = { week, ...oddsFor(d.tables.cohort_odds, week, liq) };
-    out.chain_checked_typical = { median_hours_to_lose_70pct_of_sol: d.tables.deep.collapse.hours_from_migration.median, sample: d.tables.deep.n };
+    out.chain_checked_typical = { median_hours_to_9pct_price: d.tables.deep.collapse.hours_from_migration.median, sample: d.tables.deep.n };
   } else if (out.graduate === false) out.message = 'Not a pump.fun graduate: this pool was created directly, so the graduate statistics do not apply. Its LP may be withdrawable by whoever holds it.';
   return out;
 }

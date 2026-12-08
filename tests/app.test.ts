@@ -100,7 +100,7 @@ process.env.LIVE = '0';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'emeritus-test-'));
 for (const f of ['tables.json', 'index.json']) { const src = new URL('../server/data/' + f, import.meta.url); if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dataDir, f)); }
 process.env.EMERITUS_DATA = dataDir;
-const { server } = await import('../server/server.ts');
+const { server, limited, pruneHits } = await import('../server/server.ts');
 await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${(server.address() as any).port}`;
 after(() => { server.close(); fs.rmSync(dataDir, { recursive: true, force: true }); });
@@ -130,4 +130,15 @@ test('unknown paths 404 and responses set nosniff', async () => { const r = awai
 test('method page names the second source for liquidity removals', async () => {
   const r = await fetch(base + '/method'); const h = await r.text();
   assert.match(h, /A second source for liquidity removals/); assert.match(h, /liquidity_events/); assert.match(h, /same transaction hashes/);
+});
+
+test('rate-limit Map drops IPs with no hit in the last minute and keeps recent ones', () => {
+  const t0 = Date.now(); limited('203.0.113.1'); limited('203.0.113.2');
+  assert.ok(pruneHits(t0 + 1000) >= 2); // both recent: kept
+  const after61 = pruneHits(t0 + 61000);
+  assert.equal(after61, 0); // both idle over a minute: gone
+});
+test('collapse chart footer names Solana RPC for prices and still carries the CoinGecko link', () => {
+  const c = histChart('t', [{ label: 'a', k: 3 }], undefined, '', 'Prices: Solana RPC vault reads. Graduate list:');
+  assert.match(c, /Prices: Solana RPC vault reads\. Graduate list:/); assert.match(c, /Data by CoinGecko/);
 });

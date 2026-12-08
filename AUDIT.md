@@ -23,3 +23,17 @@ F4 README says "28 tests"; the suite has 30. Read the count from the run.
 - Linux x64 run: VPS (Ubuntu, node v22.23.1, x86_64), `npm ci` then `npm test`: tests 30, pass 30, fail 0 (after the change below). The first run there had 29 pass, 1 fail: the test "owner-free endpoints leak no raw rows" read the box's own server/data/live.json (9 live pools, real mints) because the test server used the default data directory. That is a test-isolation bug, not a leak of CoinGecko raw rows (/api/live carries mint and status by design). Tests now run on a temp data dir (tests/app.test.ts), so a deployed live.json cannot affect them.
 - VPS disk: nothing reads /opt/emeritus/data/ll.db (no process had it open, no cron, no script; only LOG.md names it as the Dec 7 backup source; the live collector DB is /opt/launchledger/launchledger.db and was never touched). Deleted ll.db, ll.db-shm and ll.db-wal. Disk went from 93% to 92% (5.2 G to 5.9 G free). The small exports and SQL files in /opt/emeritus/data stay.
 - Redeployed to /opt/emeritus/app (sha256 of the archive checked after upload, `npm ci` on the box, pm2 delete/start/save). scripts/healthcheck.sh: health ok, cg_key true, sample complete, archive 41,978.
+
+## RE-AUDIT, Dec 8 2026 ~16:30 UTC (Claude, review chat)
+PASS
+- F1-F4 verified on the live home page (fresh load): every chart names population, source and definition; the gap line credits the collector's own rule; the 1,000 / 837 / 126 / 37 split is stated; the 90 d bar has its note.
+- Hostile input: /api/lookup?mint=<script>... returns valid:false and "That is not a Solana address."; the JSON echoes the string but is served as application/json with nosniff, and the Lookup page escapes every string field before innerHTML (numbers only are interpolated raw). Server binds 127.0.0.1; lookups are rate-limited 20/min per IP; errors return a generic message.
+- The Lookup "half within 16 minutes" figure reads deep.collapse.hours_from_migration.median = 0.262 h on the 9% price definition (checked in tables.json).
+FAIL (small, fix now)
+F5 The "When price collapsed" chart footer says Data by CoinGecko, but that chart is Solana vault reads. (Already sent to the build chat.)
+F6 The per-IP rate-limit Map in server.ts never drops old IPs; prune entries with no hits in the last minute so memory stays flat through Dec 22. Rename median_hours_to_lose_70pct_of_sol to median_hours_to_9pct_price (internal name only, value is correct).
+
+## FIXES 2 (Dec 8 2026, build chat)
+- F5 fixed. The "When price collapsed" chart footer now reads "Prices: Solana RPC vault reads. Graduate list: Data by CoinGecko" (lib/charts.ts `lead` text, server/pages.ts). The CoinGecko link stays inside the SVG because the graduate list comes from CoinGecko-fed collector records and every chart must carry the attribution (tested). The other charts are unchanged.
+- F6 fixed. The per-IP rate-limit Map is pruned every 60 s (`pruneHits`, timer unref'd): an IP with no hit in the last minute is dropped, so the Map holds only IPs seen in the last minute. Test: two IPs hit, kept at +1 s, gone at +61 s. median_hours_to_lose_70pct_of_sol is renamed median_hours_to_9pct_price in lib/lookup.ts and the Lookup page script (server/pages.ts); the value is unchanged and no other file reads the old name.
+- Tests: 32 run, 32 pass locally (30 before, plus the two above). README and JUDGE_GUIDE say 32.

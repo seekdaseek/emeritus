@@ -20,7 +20,10 @@ const cg = makeCg(), rpc = makeRpc();
 const liveFile = path.join(DATA, 'live.json'); const live = Live.load(liveFile);
 
 const hits = new Map<string, number[]>();
-const limited = (ip: string, perMin = 20) => { const now = Date.now(); const a = (hits.get(ip) || []).filter((t) => now - t < 60000); a.push(now); hits.set(ip, a); return a.length > perMin; };
+export const limited = (ip: string, perMin = 20) => { const now = Date.now(); const a = (hits.get(ip) || []).filter((t) => now - t < 60000); a.push(now); hits.set(ip, a); return a.length > perMin; };
+// Drop IPs with no hit in the last minute so the Map stays flat.
+export const pruneHits = (now = Date.now()) => { for (const [ip, a] of hits) if (!a.length || now - a[a.length - 1] >= 60000) hits.delete(ip); return hits.size; };
+setInterval(pruneHits, 60000).unref();
 
 // The 'sold into, not pulled' line appears only when the finished chain sample supports it (under 5% withdrawn).
 const burnedClaim = (t: any) => Boolean(t.deep?.complete && t.deep.classes.withdrawn.p != null && t.deep.classes.withdrawn.p < 0.05);
