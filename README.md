@@ -16,7 +16,7 @@ The headline on the home page is machine-written from the finished sample (`data
 |---|---|
 | `lib/chain.ts` | PumpSwap pool parsing and the graduate test: pool created by pump.fun's migration authority PDA for its own mint |
 | `lib/study.ts`, `scripts/build-study.ts` | the study: life tables, time to collapse, chain classes, cohorts, control, bad numbers. Writes `docs/RESULTS.md` and `data/tables.json` (aggregates only) |
-| `scripts/audit-deep.mjs` | chain audit of a random 1,000-graduate sample (reserves at the migration, at day 30, and the first crossing of 30%) |
+| `scripts/audit-deep.mjs` | chain audit of a random 1,000-graduate sample (reserves at the migration, at day 30, and the first crossing of 9% of the graduation price) |
 | `scripts/flag-graduates.mjs`, `scripts/audit-labels.mjs` | graduate flag for every labelled PumpSwap pool; the first 200-pool audit |
 | `server/` | the site: Home, Lookup, Live, Method, share cards, widget |
 | `lib/lookup.ts`, `lib/live.ts`, `lib/cards.ts`, `lib/charts.ts` | lookup, hourly live tracker, PNG cards, SVG charts |
@@ -55,7 +55,7 @@ Liquidity removals after migration were counted two ways: from the chain (Withdr
 
 ## How Solana is used
 
-Solana is the source of the headline numbers, not decoration. For every sampled graduate the audit reads, from finalized transactions: the pump.fun migration transaction (the SOL and token reserves at graduation), the LP mint (burned, or withdrawn), the pool's vault balances at day 30, and the first transaction that took the SOL side to 30% or less, with its type (sell, buy or withdraw). Lookup reads the pool account, LP supply, vault balance and mint and freeze authority live. Graduate status itself is a Solana fact: the pool account's creator is the pump program's `pool-authority` PDA, an address only that program can sign for.
+Solana is the source of the headline numbers, not decoration. For every sampled graduate the audit reads, from finalized transactions: the pump.fun migration transaction (the SOL and token reserves at graduation), the LP mint (burned, or withdrawn), the pool's vault balances at day 30, and the first transaction that took the price (SOL per token, from both vaults) to 9% or less of its graduation value, with its type (sell, buy or withdraw). Lookup reads the pool account, LP supply, vault balance and mint and freeze authority live. Graduate status itself is a Solana fact: the pool account's creator is the pump program's `pool-authority` PDA, an address only that program can sign for.
 
 ## Disclosure
 

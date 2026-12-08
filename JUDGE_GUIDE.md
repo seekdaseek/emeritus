@@ -19,7 +19,7 @@ No number on the site is typed by hand. Each comes from `server/data/tables.json
 1. Take any mint, paste it into /lookup. It shows the pool address and whether it is a graduate.
 2. Open the pool on Solscan. The first transaction on its LP mint is a pump.fun `MigrateV2` that creates the pool; the reserves in it are the baseline.
 3. The LP mint has no `Withdraw` for a graduate, and its supply is 0: burned.
-4. In the pool's transaction list, the first transaction after which the SOL vault is at or below 30% of the baseline is the crossing. Its instruction is `Sell` for almost every graduate.
+4. In the pool's transaction list, the first transaction after which the price (SOL vault balance divided by token vault balance) is at or below 9% of its value in the migration transaction is the crossing. Its instruction is `Sell` for almost every graduate.
 
 ## Run the tests
 
