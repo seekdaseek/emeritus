@@ -47,7 +47,11 @@ export const server = http.createServer(async (req, res) => {
       }
       case '/card/weekly.png': { const c = pickCohort(t.weekly || [], now); if (!c) return send(res, 404, 'text/plain', 'no complete cohort yet'); return send(res, 200, 'image/png', cardPng(c, burnedClaim(t))); }
       case '/card/weekly.txt': { const c = pickCohort(t.weekly || [], now); if (!c) return send(res, 404, 'text/plain', 'no complete cohort yet'); return send(res, 200, 'text/plain; charset=utf-8', xPost(c, burnedClaim(t))); }
-      case '/health': return json(res, { ok: true, sample: t.sample, live_updated: live.updated, archive: Object.keys(archive).length });
+      case '/health': {
+        // With REQUIRE_KEY=1 (production) a missing CoinGecko key is a failure, not a silent fallback to the keyless dev route.
+        const problems = [process.env.REQUIRE_KEY === '1' && !cg.keyed ? 'CG_API_KEY missing: running on the keyless dev route' : '', !t.sample?.complete ? 'tables.json missing or sample incomplete' : '', Object.keys(archive).length < 1000 ? 'archive index.json missing or empty' : ''].filter(Boolean);
+        return json(res, { ok: problems.length === 0, problems, cg_key: cg.keyed, sample: t.sample, live_updated: live.updated, archive: Object.keys(archive).length }, problems.length ? 503 : 200);
+      }
       default: return send(res, 404, 'text/plain', 'not found');
     }
   } catch (e: any) { send(res, 500, 'application/json', JSON.stringify({ error: 'server error' }), { 'cache-control': 'no-store' }); console.error(e.message); }
@@ -59,6 +63,6 @@ async function tick() {
   catch (e: any) { console.error('live tick failed:', e.message); }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  server.listen(PORT, '127.0.0.1', () => console.log('emeritus on', PORT, cg.keyed ? '(CoinGecko Pro key)' : '(keyless dev route)'));
+  server.listen(PORT, '127.0.0.1', () => { console.log('emeritus on', PORT, cg.keyed ? '(CoinGecko Pro key)' : '(keyless dev route)'); if (process.env.REQUIRE_KEY === '1' && !cg.keyed) console.error('!!! FATAL CONFIG: REQUIRE_KEY=1 but CG_API_KEY is not set; /health returns 503 until he places the key'); });
   if (process.env.LIVE !== '0') { tick(); setInterval(tick, 3600_000); }
 }

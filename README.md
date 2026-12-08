@@ -2,7 +2,9 @@
 
 **What happens after a Solana token graduates.** CoinGecko's June 2026 study of 18.67M pump.fun tokens counted bonding-curve trades only and said so. emeritus measures the part it excluded: the tokens that made it out to PumpSwap, followed on chain.
 
-Live: https://emeritus.ochinimus.app (headline and screenshots are added when the 1,000-graduate chain sample finishes)
+**Of 837 pump.fun graduates from 22 July to 6 November 2026 we checked on chain, 829 fell to 9% of their graduation price within 30 days, half of them within 16 minutes of graduating. Liquidity was pulled from only 3, and never at graduation. (Data by CoinGecko and Solana RPC.)**
+
+Live: https://emeritus.ochinimus.app
 
 ## The finding
 

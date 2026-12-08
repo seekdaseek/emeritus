@@ -28,7 +28,7 @@ const pct = (r: any, d = 0) => (r?.p == null ? 'n/a' : `${(r.p * 100).toFixed(d)
 export function home(t: any, cohort: any | null) {
   const h = t.headline;
   const hero = h
-    ? `<div class="hero"><div class="n">${h.count.toLocaleString('en-US')}</div><p class="s">${esc(h.sentence)}</p><p class="note">Price is SOL per token read from the pool's reserves. 9% of graduation price is where the pool holds 30% of its starting SOL. Chain-measured pools only; the rest of the 1,000 are on the <a href="/method">Method</a> page.</p></div>`
+    ? `<div class="hero"><div class="n">${h.count.toLocaleString('en-US')}</div><p class="s">${esc(h.sentence)}</p><p class="note">Price is SOL per token read from the pool's reserves. 9% of graduation price is where the pool holds 30% of its starting SOL. Chain-measured pools only. Data by CoinGecko and Solana RPC; the rest of the 1,000 are on the <a href="/method">Method</a> page.</p></div>`
     : `<div class="hero"><p class="empty">Headline pending: the chain-checked sample has ${t.sample.done} of ${t.sample.target} graduates. It is written from the finished sample, not before.</p></div>`;
   const life = barChart('Graduates sold off, by days after graduating', t.life_curve.map((x: any) => ({ label: `${x.horizon_days} d`, p: x.sold_off.p, lo: x.sold_off.lo, hi: x.sold_off.hi, n: x.decided })));
   const bins = histChart('When price collapsed: hours from graduation to 9% of its graduation price', t.deep.collapse.bins);

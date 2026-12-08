@@ -52,8 +52,10 @@ test('headline stays empty until the chain pass is complete, then states counts,
   assert.equal(S.headline(S.deepSummary(deep, 1000)), null);
   const h = S.headline(S.deepSummary(deep, 6), 3);
   assert.ok(h && h.count === 3 && h.of === 6);
-  assert.match(h.sentence, /3 of 6 pump\.fun graduates/); assert.match(h.sentence, /9% of its graduation value/); assert.match(h.sentence, /3 had liquidity pulled after graduating, none at graduation/);
-  assert.match(S.headline(S.deepSummary(deep, 5), 0).sentence, /None had its liquidity pulled/);
+  assert.match(h.sentence, /9% of their graduation price/); assert.match(h.sentence, /pulled from only 3, and never at graduation/);
+  assert.match(S.headline(S.deepSummary(deep, 5), 0).sentence, /pulled from none/);
+  const w = S.headline(S.deepSummary(deep, 6), 3, { from: '22 July', to: '6 November 2026', horizon_days: 30 });
+  assert.equal(w.sentence, 'Of 6 pump.fun graduates from 22 July to 6 November 2026 we checked on chain, 3 fell to 9% of their graduation price within 30 days, half of them within 2.3 hours of graduating. Liquidity was pulled from only 3, and never at graduation.');
   assert.equal(S.headline(S.deepSummary(deep, 1000, { complete: true }), 0)?.of, 6);
 });
 

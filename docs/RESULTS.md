@@ -2,9 +2,9 @@
 
 # Results: what happens after a Solana token graduates
 
-Generated 2026-12-08T13:11:46.746Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
+Generated 2026-12-08T13:14:02.580Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
 
-**829 of 837 pump.fun graduates we checked on chain were sold into until their price fell to 9% of its graduation value, half of them within 16 minutes of graduating. 3 had liquidity pulled after graduating, none at graduation.**
+**Of 837 pump.fun graduates from 22 July to 6 November 2026 we checked on chain, 829 fell to 9% of their graduation price within 30 days, half of them within 16 minutes of graduating. Liquidity was pulled from only 3, and never at graduation.** (Data by CoinGecko and Solana RPC.)
 
 ## 1. Who graduated (exact counts, every labelled PumpSwap pool)
 
@@ -23,12 +23,12 @@ Counts are 30-day dataset labels (see LABELS.md). The names `lp_removed` and `li
 
 1,000 randomly drawn SOL-quoted graduates; 837 measured from Solana vault balances at the 30-day label's date (the chain path, which carries the headline). 126 measured from CoinGecko candles are a separate price-based stratum (116 dumped, a lower bound); 37 could not be classified.
 
+Shares of the chain-measured pools only; pools that could not be classified are counted in the paragraph above, not in these rates.
+
 | class | share (95% interval) |
 |---|---|
 | dumped | 99.0% (98.1-99.5%) |
-| withdrawn | 0.0% (0.0-0.5%) |
 | still_live | 1.0% (0.5-1.9%) |
-| undetermined | 0.0% (0.0-0.5%) |
 
 ## 3. Time to collapse
 

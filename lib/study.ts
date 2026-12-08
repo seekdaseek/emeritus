@@ -176,15 +176,16 @@ export function inflation(ratios: number[]) {
   return { n: ratios.length, median: quantile(ratios, 0.5), p75: quantile(ratios, 0.75), p90: quantile(ratios, 0.9), share_above_2x: rate(ratios.filter((x) => x > 2).length, ratios.length) };
 }
 
-/** Headline: filled only when the chain pass is complete. Chain path only; counts, timing and pulls. */
-export function headline(d: ReturnType<typeof deepSummary>, pulled = 0) {
+/** Headline: filled only when the chain pass is complete. Chain path only; names the sample, the date range and the horizon. */
+export function headline(d: ReturnType<typeof deepSummary>, pulled = 0, win: { from: string; to: string; horizon_days: number } | null = null) {
   if (!d.complete) return null;
   const dumped = d.classes.dumped.k, med = d.collapse.hours_from_migration.median;
   const fmt = (x: number) => x.toLocaleString('en-US');
   const when = med == null ? '' : `, half of them within ${med < 1 ? Math.round(med * 60) + ' minutes' : med.toFixed(1) + ' hours'} of graduating`;
-  const tail = pulled === 0 ? 'None had its liquidity pulled.' : `${fmt(pulled)} had liquidity pulled after graduating, none at graduation.`;
+  const tail = pulled === 0 ? 'Liquidity was pulled from none of them.' : `Liquidity was pulled from only ${fmt(pulled)}, and never at graduation.`;
+  const from = win ? ` from ${win.from} to ${win.to}` : '', within = win ? ` within ${win.horizon_days} days` : '';
   return {
     count: dumped, of: d.n,
-    sentence: `${fmt(dumped)} of ${fmt(d.n)} pump.fun graduates we checked on chain were sold into until their price fell to 9% of its graduation value${when}. ${tail}`,
+    sentence: `Of ${fmt(d.n)} pump.fun graduates${from} we checked on chain, ${fmt(dumped)} fell to 9% of their graduation price${within}${when}. ${tail}`,
   };
 }

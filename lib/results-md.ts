@@ -7,7 +7,7 @@ export function renderResults(t: any): string {
   const p = t.population, d = t.deep, L: string[] = [];
   L.push('<!-- MACHINE-WRITTEN by scripts/build-study.ts from data/tables.json. Do not edit by hand. -->', '', '# Results: what happens after a Solana token graduates', '');
   L.push(`Generated ${t.generated}. ${t.attribution}`, '');
-  L.push(t.headline ? `**${t.headline.sentence}**` : `**Headline pending:** the chain-checked sample has ${d.n} of ${d.target} graduates so far. The headline is written only when it is complete.`, '');
+  L.push(t.headline ? `**${t.headline.sentence}** (Data by CoinGecko and Solana RPC.)` : `**Headline pending:** the chain-checked sample has ${d.n} of ${d.target} graduates so far. The headline is written only when it is complete.`, '');
   L.push('## 1. Who graduated (exact counts, every labelled PumpSwap pool)', '');
   L.push(`- Labelled PumpSwap pools: ${num(p.labelled_pools)}. Proven pump.fun graduates (pool created by the migration authority): ${num(p.graduates.n)}, of which SOL-quoted ${num(p.graduates.sol_quoted)}.`);
   L.push(`- Pools whose mint ends in "pump": ${num(p.suffix_pools.n)}; graduates among them: ${pct(p.share_of_suffix_pools_that_are_graduates)}. The suffix is not a graduate test.`, '');
@@ -19,8 +19,8 @@ export function renderResults(t: any): string {
   L.push('', 'Counts are 30-day dataset labels (see LABELS.md). The names `lp_removed` and `liquidity_collapsed` describe a fall in dollar value, not who caused it.', '');
   L.push('## 2. Chain-checked sample', '');
   L.push(`${num(t.accounting.sampled)} randomly drawn SOL-quoted graduates; ${num(d.n)} measured from Solana vault balances at the 30-day label's date (the chain path, which carries the headline). ${num(t.accounting.ohlcv_stratum.n)} measured from CoinGecko candles are a separate price-based stratum (${num(t.accounting.ohlcv_stratum.dumped_lower_bound)} dumped, a lower bound); ${num(t.accounting.unclassified.n)} could not be classified.`, '');
-  L.push('| class | share (95% interval) |', '|---|---|');
-  for (const c of ['dumped', 'withdrawn', 'still_live', 'undetermined']) L.push(`| ${c} | ${pct(d.classes[c])} |`);
+  L.push('Shares of the chain-measured pools only; pools that could not be classified are counted in the paragraph above, not in these rates.', '', '| class | share (95% interval) |', '|---|---|');
+  for (const c of ['dumped', 'still_live']) L.push(`| ${c} | ${pct(d.classes[c])} |`);
   L.push('', '## 3. Time to collapse', '', `Dumped: ${d.collapse.definition}. Hours from the migration transaction to the first transaction at or below that line. Quartiles use the ${num(t.accounting.bracket.counted_narrow_total)} crossings located to within 5 minutes (${num(t.accounting.bracket.recorded)} with a recorded bracket, ${num(t.accounting.bracket.pre_fix_no_recorded_bracket)} measured before it was recorded and counted narrow after a 60-pool re-measure: ${t.accounting.prefix_sample.bracket_over_5min} over 5 minutes, median shift ${t.accounting.prefix_sample.median_abs_shift_sec} s). ${t.accounting.bracket.wider_than_5min} wider ones still count as dumped.`, '');
   const h = d.collapse.hours_from_migration;
   L.push(`- Crossed the line: ${pct(d.collapse.crossed)}. Among those (n=${h.n}): 25th percentile ${hrs(h.p25)}, **median ${hrs(h.median)}**, 75th ${hrs(h.p75)}, 90th ${hrs(h.p90)}.`);

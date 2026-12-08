@@ -18,6 +18,12 @@ const combined = readJson('deep/combined.json'), c2 = readJson('deep/chain2.json
 const chainComplete = Boolean(c2 && v1 && Object.keys(v1).every((k) => c2[k]));
 const deepSum = S.deepSummary(deep, 1000, { complete: chainComplete });
 const sampleTxt = (() => { try { const t = fs.readFileSync(path.join(data, 'deep/chain2-sample-result.txt'), 'utf8'); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch { return null; } })();
+const fx = readJson('deep/baseline-fix.json') || {};
+const measured = v1 && c2 ? Object.values(v1).filter((p: any) => c2[p.pool]?.price && (c2[p.pool].price.crossed || c2[p.pool].priceFracH >= 0.25)) as any[] : [];
+const migTs = measured.map((p) => p.migrationTs || fx[p.pool]?.migrationTs).filter(Boolean).sort((a: number, b: number) => a - b);
+const dayFmt = (ts: number) => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const horizons = measured.filter((p) => p.migrationTs).map((p) => Math.round((p.at_ts - p.migrationTs) / 86400));
+const win = migTs.length && horizons.length ? { from: dayFmt(migTs[0]).replace(/ 2026$/, ''), to: dayFmt(migTs.at(-1)), horizon_days: Math.max(...horizons) } : null;
 // Counts that account for all 1,000 sampled graduates, so no pool disappears from the study silently.
 const accounting = combined ? {
   sampled: combined.n,
@@ -65,7 +71,8 @@ const tables = {
   machine_written: true,
   attribution: 'Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.',
   sample: { target: deepSum.target, done: deepSum.n, complete: deepSum.complete },
-  headline: S.headline(deepSum, combined?.pulled?.n ?? 0),
+  headline: S.headline(deepSum, combined?.pulled?.n ?? 0, win),
+  window: win,
   accounting,
   population: S.population(pools, grads),
   life_curve: life,
