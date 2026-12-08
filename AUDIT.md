@@ -47,3 +47,10 @@ RISK R3 (no code change) "Coingecko API data must be a core part of the product"
 Our rules
 PASS 17 commits all seekdaseek noreply, no trailers · no legal name or proton address anywhere in history · no CG- key string in history; keys only read from env or a local key file · deploy via pm2 delete/start/save with a loud health check · no third-party wallet addresses published (mints only) · repo private until submit.
 PENDING VPS npm ci + npm test after FIXES 2 (last VPS run was before) · ops/start.sh committed · video.
+
+## FIXES 3 (Dec 8 2026, build chat)
+- R1 fixed. README has a Screenshots section right under the live link: home-headline, home-charts, method and lookup (docs/screenshots, retaken from the live site after the deploy, so they show the current text).
+- R2 fixed. He renamed server/env.example.txt to server/.env.example; the README run line now says `cp server/.env.example .env`. CHECKLIST, JUDGE_GUIDE and SUBMISSION-analytics.md named no env example file, so nothing else changed.
+- R3 fixed. The Method page now opens with "What CoinGecko supplies" (every graduate discovered and followed through the onchain API since 22 July, the 11,085-graduate labelled charts, the OHLCV stratum, the liquidity_events cross-check, the live discovery) and then "What Solana supplies" (the 837-pool headline measurement). Field 4 of SUBMISSION-analytics.md opens the same way (117 words) and puts the chain measurement second.
+- ops/start.sh is in the repo (reads /opt/emeritus/.env, `--experimental-strip-types`, pm2 delete, start, save). Used on the box: status online, 0 restarts, scripts/healthcheck.sh health ok.
+- VPS linux x64 after FIXES 2 and 3 (node v22.23.1, x86_64): `npm ci` then `npm test`: tests 32, pass 32, fail 0.
