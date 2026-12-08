@@ -1,6 +1,8 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { parsePools } from '../lib/cg.ts';
 import { barChart, histChart, weeklyChart } from '../lib/charts.ts';
 import { lookup } from '../lib/lookup.ts';
@@ -94,10 +96,14 @@ test('markdown renderer escapes HTML and builds tables', () => {
 
 // --- HTTP: pages carry attribution, API leaks no raw rows ---
 process.env.LIVE = '0';
+// Hermetic data dir: the shipped tables.json and archive, but never the machine's own live.json (a deployed box has real live pools in it).
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'emeritus-test-'));
+for (const f of ['tables.json', 'index.json']) { const src = new URL('../server/data/' + f, import.meta.url); if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dataDir, f)); }
+process.env.EMERITUS_DATA = dataDir;
 const { server } = await import('../server/server.ts');
 await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${(server.address() as any).port}`;
-after(() => server.close());
+after(() => { server.close(); fs.rmSync(dataDir, { recursive: true, force: true }); });
 
 test('every page has the attribution link and each inline chart has it inside the SVG', async () => {
   for (const p of ['/', '/lookup', '/live', '/method', '/widget']) {
