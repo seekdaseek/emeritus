@@ -1,13 +1,95 @@
 {
- "generated": "2026-12-07T08:59:00.566Z",
+ "generated": "2026-12-08T13:11:46.746Z",
  "machine_written": true,
  "attribution": "Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.",
  "sample": {
   "target": 1000,
-  "done": 72,
-  "complete": false
+  "done": 837,
+  "complete": true
  },
- "headline": null,
+ "headline": {
+  "count": 829,
+  "of": 837,
+  "sentence": "829 of 837 pump.fun graduates we checked on chain were sold into until their price fell to 9% of its graduation value, half of them within 16 minutes of graduating. 3 had liquidity pulled after graduating, none at graduation."
+ },
+ "accounting": {
+  "sampled": 1000,
+  "chain_measured": 837,
+  "chain_dumped": 829,
+  "chain_still_live": 8,
+  "ohlcv_stratum": {
+   "n": 126,
+   "dumped_lower_bound": 116,
+   "still_live_not_presented_as_live": 10,
+   "note": "Price from CoinGecko candles; execution prices sit above chain spot near the line, so dumped is a lower bound and never-crossed is not evidence of life."
+  },
+  "unclassified": {
+   "n": 37,
+   "reasons": {
+    "pool too busy: more than 40000 signatures / never touched the line, ended between 9% and 25% of migration price": 26,
+    "no pass-1 baseline / no migration baseline from chain": 6,
+    "never touched the line, ended between 9% and 25% of migration price / never touched the line, ended between 9% and 25% of migration price": 5
+   }
+  },
+  "excluded_no_baseline": {
+   "recovered": 8,
+   "excluded": 6,
+   "reasons": "four pools too busy to reach their migration transaction, two with no readable vault balances"
+  },
+  "bracket": {
+   "crossed": 829,
+   "recorded": 306,
+   "pre_fix_no_recorded_bracket": 523,
+   "within_5min_recorded": 293,
+   "wider_than_5min": 13,
+   "counted_narrow_total": 816,
+   "recorded_distribution_sec": {
+    "p25": 13,
+    "median": 51,
+    "p75": 144.25,
+    "p90": 227,
+    "max": 500443
+   }
+  },
+  "prefix_sample": {
+   "sampled": 60,
+   "re_measured_with_crossing": 60,
+   "failed_or_no_crossing": 0,
+   "bracket_over_5min": 1,
+   "not_narrow_total": 1,
+   "median_abs_shift_sec": 0,
+   "p90_shift_sec": 0,
+   "max_shift_sec": 0,
+   "rule_met_old_pools_count_as_narrow": true
+  },
+  "pulls": {
+   "n": 3,
+   "by": {
+    "coingecko": 3,
+    "chain": 3,
+    "both": 3
+   },
+   "also_dumped": 2
+  },
+  "definition_matrix_chain": {
+   "dumped | reserve_crossed": 829,
+   "undetermined | reserve_not_crossed": 4,
+   "undetermined | reserve_crossed": 4,
+   "still_live | reserve_not_crossed": 7,
+   "still_live | reserve_crossed": 1
+  },
+  "exit_liquidity_left": {
+   "exit_gone": 832,
+   "exit_partly_left": 5,
+   "exit_left": 8
+  },
+  "k_at_horizon_over_k_at_migration": {
+   "n": 845,
+   "p10": 0.014825628677771393,
+   "p50": 0.09377836010521674,
+   "p90": 0.4076323018946224
+  }
+ },
  "population": {
   "labelled_pools": 41980,
   "graduates": {
@@ -2419,167 +2501,179 @@
  },
  "deep": {
   "target": 1000,
-  "n": 72,
-  "complete": false,
+  "n": 837,
+  "complete": true,
   "classes": {
    "withdrawn": {
     "k": 0,
-    "n": 72,
+    "n": 837,
     "p": 0,
-    "lo": 0,
-    "hi": 0.05065293981139638
+    "lo": 4.3169948697608074e-19,
+    "hi": 0.0045687558750661245
    },
    "dumped": {
-    "k": 53,
-    "n": 72,
-    "p": 0.7361111111111112,
-    "lo": 0.6242391943879234,
-    "hi": 0.8240635840344728
+    "k": 829,
+    "n": 837,
+    "p": 0.9904420549581839,
+    "lo": 0.9812535882210581,
+    "hi": 0.9951491016553704
    },
    "still_live": {
-    "k": 0,
-    "n": 72,
-    "p": 0,
-    "lo": 0,
-    "hi": 0.05065293981139638
+    "k": 8,
+    "n": 837,
+    "p": 0.009557945041816009,
+    "lo": 0.004850898344629626,
+    "hi": 0.018746411778941804
    },
    "undetermined": {
-    "k": 19,
-    "n": 72,
-    "p": 0.2638888888888889,
-    "lo": 0.17593641596552725,
-    "hi": 0.37576080561207664
+    "k": 0,
+    "n": 837,
+    "p": 0,
+    "lo": 4.3169948697608074e-19,
+    "hi": 0.0045687558750661245
    }
   },
   "by_label30": {
    "liquidity_collapsed": {
-    "n": 62,
+    "n": 712,
     "classes": {
-     "dumped": 45,
-     "undetermined": 17
+     "dumped": 711,
+     "still_live": 1
     }
    },
    "inactive": {
-    "n": 10,
+    "n": 116,
     "classes": {
-     "dumped": 8,
-     "undetermined": 2
+     "dumped": 113,
+     "still_live": 3
+    }
+   },
+   "lp_removed": {
+    "n": 5,
+    "classes": {
+     "dumped": 5
+    }
+   },
+   "active": {
+    "n": 4,
+    "classes": {
+     "still_live": 4
     }
    }
   },
   "collapse": {
-   "definition": "quote (SOL) reserve at or below 30% of its value in the migration transaction",
+   "definition": "price (SOL per token) at or below 9% of its value in the migration transaction (the point where the SOL reserve is at 30% at constant k)",
    "crossed": {
-    "k": 59,
-    "n": 72,
-    "p": 0.8194444444444444,
-    "lo": 0.7151944298987886,
-    "hi": 0.8913328585550414
+    "k": 829,
+    "n": 837,
+    "p": 0.9904420549581839,
+    "lo": 0.9812535882210581,
+    "hi": 0.9951491016553704
    },
    "hours_from_migration": {
-    "p25": 0.1061111111111111,
-    "median": 0.24444444444444444,
-    "p75": 1.0230555555555556,
-    "p90": 4.881333333333352,
-    "n": 59
+    "p25": 0.10993055555555556,
+    "median": 0.2619444444444444,
+    "p75": 1.2274305555555556,
+    "p90": 5.779305555555556,
+    "n": 816
    },
    "crossing_transaction": {
     "sell": {
-     "k": 54,
-     "n": 59,
-     "p": 0.9152542372881356,
-     "lo": 0.8164797538583944,
-     "hi": 0.9632585086938003
+     "k": 723,
+     "n": 829,
+     "p": 0.8721351025331725,
+     "lo": 0.8476737450548816,
+     "hi": 0.8931634081324711
     },
     "withdraw": {
-     "k": 0,
-     "n": 59,
-     "p": 0,
-     "lo": 0,
-     "hi": 0.061131479784092065
+     "k": 1,
+     "n": 829,
+     "p": 0.0012062726176115801,
+     "lo": 0.0002129630038733992,
+     "hi": 0.0068010958519762596
     },
     "buy": {
-     "k": 4,
-     "n": 59,
-     "p": 0.06779661016949153,
-     "lo": 0.02667818709839157,
-     "hi": 0.16175749881667104
+     "k": 67,
+     "n": 829,
+     "p": 0.08082026537997587,
+     "lo": 0.06414185772279617,
+     "hi": 0.10136572499161194
     },
     "other": {
-     "k": 1,
-     "n": 59,
-     "p": 0.01694915254237288,
-     "lo": 0.002998156692981523,
-     "hi": 0.08995937462385319
+     "k": 38,
+     "n": 829,
+     "p": 0.045838359469240045,
+     "lo": 0.03357592572560479,
+     "hi": 0.062290563172163985
     }
    },
    "crossed_within": {
     "h1": {
-     "k": 44,
-     "n": 72,
-     "p": 0.6111111111111112,
-     "lo": 0.49562143207526055,
-     "hi": 0.7153445812999848
+     "k": 589,
+     "n": 837,
+     "p": 0.7037037037037037,
+     "lo": 0.6718946619809851,
+     "hi": 0.7336514004402842
     },
     "h24": {
-     "k": 56,
-     "n": 72,
-     "p": 0.7777777777777778,
-     "lo": 0.6690882726433144,
-     "hi": 0.8583267607947987
+     "k": 776,
+     "n": 837,
+     "p": 0.927120669056153,
+     "lo": 0.9074913236758759,
+     "hi": 0.942847194304205
     },
     "h168": {
-     "k": 58,
-     "n": 72,
-     "p": 0.8055555555555556,
-     "lo": 0.6996702472161008,
-     "hi": 0.8804862895658236
+     "k": 820,
+     "n": 837,
+     "p": 0.9796893667861409,
+     "lo": 0.9677144988548668,
+     "hi": 0.9872810674919932
     }
    },
    "bins": [
     {
      "label": "first 15 min",
-     "k": 30
+     "k": 396
     },
     {
      "label": "15 min to 1 h",
-     "k": 14
+     "k": 193
     },
     {
      "label": "1 to 6 h",
-     "k": 9
+     "k": 148
     },
     {
      "label": "6 to 24 h",
-     "k": 3
+     "k": 39
     },
     {
      "label": "1 to 7 days",
-     "k": 2
+     "k": 44
     },
     {
      "label": "after 7 days",
-     "k": 1
+     "k": 9
     },
     {
      "label": "never crossed",
-     "k": 1
+     "k": 8
     }
    ]
   },
   "undetermined_share": {
-   "k": 19,
-   "n": 72,
-   "p": 0.2638888888888889,
-   "lo": 0.17593641596552725,
-   "hi": 0.37576080561207664
+   "k": 0,
+   "n": 837,
+   "p": 0,
+   "lo": 4.3169948697608074e-19,
+   "hi": 0.0045687558750661245
   },
   "sold_off_on_chain": {
-   "k": 53,
-   "n": 72,
-   "p": 0.7361111111111112,
-   "lo": 0.6242391943879234,
-   "hi": 0.8240635840344728
+   "k": 829,
+   "n": 837,
+   "p": 0.9904420549581839,
+   "lo": 0.9812535882210581,
+   "hi": 0.9951491016553704
   }
  },
  "survivors": {
@@ -2659,25 +2753,25 @@
   "curve_only_view": "Counts only bonding-curve trades: every graduate reached the end of the curve, so by definition 100% of these tokens look successful.",
   "after_graduation_chain": {
    "crossed_within_1h": {
-    "k": 44,
-    "n": 72,
-    "p": 0.6111111111111112,
-    "lo": 0.49562143207526055,
-    "hi": 0.7153445812999848
+    "k": 589,
+    "n": 837,
+    "p": 0.7037037037037037,
+    "lo": 0.6718946619809851,
+    "hi": 0.7336514004402842
    },
    "crossed_within_24h": {
-    "k": 56,
-    "n": 72,
-    "p": 0.7777777777777778,
-    "lo": 0.6690882726433144,
-    "hi": 0.8583267607947987
+    "k": 776,
+    "n": 837,
+    "p": 0.927120669056153,
+    "lo": 0.9074913236758759,
+    "hi": 0.942847194304205
    },
    "crossed_within_7d": {
-    "k": 58,
-    "n": 72,
-    "p": 0.8055555555555556,
-    "lo": 0.6996702472161008,
-    "hi": 0.8804862895658236
+    "k": 820,
+    "n": 837,
+    "p": 0.9796893667861409,
+    "lo": 0.9677144988548668,
+    "hi": 0.9872810674919932
    }
   },
   "after_graduation_dataset_labels": [
@@ -2725,11 +2819,11 @@
  },
  "bad_numbers": {
   "undetermined_share_deep_sample": {
-   "k": 19,
-   "n": 72,
-   "p": 0.2638888888888889,
-   "lo": 0.17593641596552725,
-   "hi": 0.37576080561207664
+   "k": 0,
+   "n": 837,
+   "p": 0,
+   "lo": 4.3169948697608074e-19,
+   "hi": 0.0045687558750661245
   },
   "dataset_peak_vs_chain_graduation": {
    "n": 104,

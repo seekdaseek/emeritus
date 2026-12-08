@@ -77,7 +77,20 @@ const kf = cp.map((x) => x.c.kFracH).filter((v) => v > 0); out.kFrac = { n: kf.l
 
 // 4. timing, separate by source
 const tm = (a) => ({ n: a.length, q1: quantile(a, 0.25), median: quantile(a, 0.5), q3: quantile(a, 0.75) });
-out.timingChainPrice = tm(rows.filter((x) => x.c?.price?.crossed).map((x) => x.c.price.hours));
+// bracket = width in seconds of the interval the crossing was narrowed to. Pools measured by the earlier code path (before the
+// bisection fix) have no recorded bracket; they are shown as their own group and also as a sensitivity row.
+const cr = rows.filter((x) => x.c?.price?.crossed);
+const withB = cr.filter((x) => typeof x.c.price.bracketSec === 'number'), noB = cr.filter((x) => typeof x.c.price.bracketSec !== 'number');
+const narrowB = withB.filter((x) => x.c.price.bracketSec <= 300);
+// Pre-fix pools (no recorded bracket) count as narrow: the 60-pool re-measure rule was met (1 of 60 over 5 min, median shift 0 s). See docs/SAMPLE.
+const narrow = [...narrowB, ...noB], wide = withB.filter((x) => x.c.price.bracketSec > 300);
+const bs = withB.map((x) => x.c.price.bracketSec);
+out.bracket = { crossed_pools: cr.length, recorded: withB.length, not_recorded_older_code_path: noB.length, within_5min_recorded: narrowB.length, counted_narrow_total: narrow.length, wider_than_5min: wide.length,
+  recorded_distribution_sec: { p25: quantile(bs, 0.25), median: quantile(bs, 0.5), p75: quantile(bs, 0.75), p90: quantile(bs, 0.9), max: Math.max(...bs) },
+  wider_hours_to_cross_median: quantile(wide.map((x) => x.c.price.hours), 0.5), wider_still_counted_as_dumped: wide.filter((x) => x.priceCls === 'dumped').length };
+console.log('bracket', JSON.stringify(out.bracket));
+out.timingChainPrice = tm(narrow.map((x) => x.c.price.hours));
+out.timingChainPriceAllCrossed_sensitivity = tm(cr.map((x) => x.c.price.hours));
 out.timingChainReserve = tm(rows.filter((x) => x.c?.reserve?.crossed).map((x) => x.c.reserve.hours));
 out.timingOhlcvOnly = tm(rows.filter((x) => x.source === 'ohlcv' && x.o?.crossHours != null).map((x) => x.o.crossHours));
 console.log('timing hours chain price', JSON.stringify(out.timingChainPrice), '| chain reserve', JSON.stringify(out.timingChainReserve), '| ohlcv-only pools', JSON.stringify(out.timingOhlcvOnly));

@@ -11,7 +11,7 @@ export interface PoolRow { pool: string; mint: string; created_ts: number; t0_li
 export interface GradInfo { g?: boolean; quote?: string; base?: boolean; }
 export interface DeepRec {
   label: string; cls?: string; crossed?: boolean; crossHours?: number; crossType?: string;
-  errors?: string[]; migrationTs?: number; withdrawTxs?: unknown[];
+  errors?: string[]; bracketSec?: number; migrationTs?: number; withdrawTxs?: unknown[];
 }
 export interface VenueRow { dex: string; horizon_days: number; label: string; n: number; }
 export interface TraitRow { pool: string; t0_liq: number | null; enriched: boolean; mint_auth_null: boolean; freeze_auth_null: boolean; top10_pct: number | null; }
@@ -104,27 +104,29 @@ export function oddsFor(t: ReturnType<typeof cohortOdds>, week: string, liq: num
 }
 
 /** The chain-checked sample: classes, collapse timing, how the collapse happened. */
-export function deepSummary(deep: DeepRec[], target = 1000) {
+export function deepSummary(deep: DeepRec[], target = 1000, opts: { complete?: boolean } = {}) {
   const done = deep.filter((d) => d.cls);
   const n = done.length;
   const cls = (c: string) => rate(done.filter((d) => d.cls === c).length, n);
   const crossed = done.filter((d) => d.crossed && typeof d.crossHours === 'number');
-  const hours = crossed.map((d) => d.crossHours as number);
+  const allHours = crossed.map((d) => d.crossHours as number);
+  // Timing quartiles use crossings located to within 5 minutes; wider-bracket pools still count as crossed in every rate and bin.
+  const hours = crossed.filter((d) => d.bracketSec == null || d.bracketSec <= 300).map((d) => d.crossHours as number);
   const byLabel: Record<string, { n: number; classes: Record<string, number> }> = {};
   for (const d of done) { const b = (byLabel[d.label] ||= { n: 0, classes: {} }); b.n++; b.classes[d.cls as string] = (b.classes[d.cls as string] || 0) + 1; }
   const type = (t: string) => rate(crossed.filter((d) => d.crossType === t).length, crossed.length);
-  const within = (h: number) => rate(hours.filter((x) => x <= h).length, n);
+  const within = (h: number) => rate(allHours.filter((x) => x <= h).length, n);
   return {
-    target, n, complete: n >= target,
+    target, n, complete: opts.complete ?? n >= target,
     classes: { withdrawn: cls('withdrawn'), dumped: cls('dumped'), still_live: cls('still_live'), undetermined: cls('undetermined') },
     by_label30: byLabel,
     collapse: {
-      definition: `quote (SOL) reserve at or below ${COLLAPSE_FRAC * 100}% of its value in the migration transaction`,
+      definition: `price (SOL per token) at or below ${Math.round(COLLAPSE_FRAC ** 2 * 100)}% of its value in the migration transaction (the point where the SOL reserve is at ${COLLAPSE_FRAC * 100}% at constant k)`,
       crossed: rate(crossed.length, n),
       hours_from_migration: { p25: quantile(hours, 0.25), median: quantile(hours, 0.5), p75: quantile(hours, 0.75), p90: quantile(hours, 0.9), n: hours.length },
       crossing_transaction: { sell: type('sell'), withdraw: type('withdraw'), buy: type('buy'), other: type('other') },
       crossed_within: { h1: within(1), h24: within(24), h168: within(168) },
-      bins: HOUR_BINS.map((b, i) => ({ label: b.label, k: hours.filter((x) => x > (i ? HOUR_BINS[i - 1].max : -1) && x <= b.max).length })).concat([{ label: 'never crossed', k: done.filter((d) => d.crossed === false).length }]),
+      bins: HOUR_BINS.map((b, i) => ({ label: b.label, k: allHours.filter((x) => x > (i ? HOUR_BINS[i - 1].max : -1) && x <= b.max).length })).concat([{ label: 'never crossed', k: done.filter((d) => d.crossed === false).length }]),
     },
     undetermined_share: cls('undetermined'),
     sold_off_on_chain: rate(done.filter((d) => d.cls === 'dumped' || d.cls === 'withdrawn').length, n),
@@ -174,15 +176,15 @@ export function inflation(ratios: number[]) {
   return { n: ratios.length, median: quantile(ratios, 0.5), p75: quantile(ratios, 0.75), p90: quantile(ratios, 0.9), share_above_2x: rate(ratios.filter((x) => x > 2).length, ratios.length) };
 }
 
-/** Headline: filled only when the 1,000-pool sample is complete. One count, one plain sentence. */
-export function headline(d: ReturnType<typeof deepSummary>) {
+/** Headline: filled only when the chain pass is complete. Chain path only; counts, timing and pulls. */
+export function headline(d: ReturnType<typeof deepSummary>, pulled = 0) {
   if (!d.complete) return null;
-  const dumped = d.classes.dumped.k, w = d.classes.withdrawn.k, med = d.collapse.hours_from_migration.median;
+  const dumped = d.classes.dumped.k, med = d.collapse.hours_from_migration.median;
   const fmt = (x: number) => x.toLocaleString('en-US');
   const when = med == null ? '' : `, half of them within ${med < 1 ? Math.round(med * 60) + ' minutes' : med.toFixed(1) + ' hours'} of graduating`;
-  const tail = w === 0 ? 'None had its liquidity withdrawn.' : `${fmt(w)} had liquidity withdrawn.`;
+  const tail = pulled === 0 ? 'None had its liquidity pulled.' : `${fmt(pulled)} had liquidity pulled after graduating, none at graduation.`;
   return {
     count: dumped, of: d.n,
-    sentence: `${fmt(dumped)} of ${fmt(d.n)} pump.fun graduates we checked on chain were sold into until 70% of their SOL was gone${when}. ${tail}`,
+    sentence: `${fmt(dumped)} of ${fmt(d.n)} pump.fun graduates we checked on chain were sold into until their price fell to 9% of its graduation value${when}. ${tail}`,
   };
 }

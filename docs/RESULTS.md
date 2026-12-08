@@ -2,9 +2,9 @@
 
 # Results: what happens after a Solana token graduates
 
-Generated 2026-12-07T08:59:00.566Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
+Generated 2026-12-08T13:11:46.746Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
 
-**Headline pending:** the chain-checked sample has 72 of 1000 graduates so far. The headline is written only when it is complete.
+**829 of 837 pump.fun graduates we checked on chain were sold into until their price fell to 9% of its graduation value, half of them within 16 minutes of graduating. 3 had liquidity pulled after graduating, none at graduation.**
 
 ## 1. Who graduated (exact counts, every labelled PumpSwap pool)
 
@@ -21,22 +21,22 @@ Counts are 30-day dataset labels (see LABELS.md). The names `lp_removed` and `li
 
 ## 2. Chain-checked sample
 
-72 of 1,000 randomly drawn SOL-quoted graduates, each classified from Solana reserves at the 30-day label's date.
+1,000 randomly drawn SOL-quoted graduates; 837 measured from Solana vault balances at the 30-day label's date (the chain path, which carries the headline). 126 measured from CoinGecko candles are a separate price-based stratum (116 dumped, a lower bound); 37 could not be classified.
 
 | class | share (95% interval) |
 |---|---|
-| dumped | 73.6% (62.4-82.4%) |
-| withdrawn | 0.0% (0.0-5.1%) |
-| still_live | 0.0% (0.0-5.1%) |
-| undetermined | 26.4% (17.6-37.6%) |
+| dumped | 99.0% (98.1-99.5%) |
+| withdrawn | 0.0% (0.0-0.5%) |
+| still_live | 1.0% (0.5-1.9%) |
+| undetermined | 0.0% (0.0-0.5%) |
 
 ## 3. Time to collapse
 
-Collapse: quote (SOL) reserve at or below 30% of its value in the migration transaction. Hours from the migration transaction to the first transaction at or below that line (located to within 5 minutes by scan and bisection).
+Dumped: price (SOL per token) at or below 9% of its value in the migration transaction (the point where the SOL reserve is at 30% at constant k). Hours from the migration transaction to the first transaction at or below that line. Quartiles use the 816 crossings located to within 5 minutes (306 with a recorded bracket, 523 measured before it was recorded and counted narrow after a 60-pool re-measure: 1 over 5 minutes, median shift 0 s). 13 wider ones still count as dumped.
 
-- Crossed the line: 81.9% (71.5-89.1%). Among those (n=59): 25th percentile 6 min, **median 15 min**, 75th 1.0 h, 90th 4.9 h.
-- Within 1 hour: 61.1% (49.6-71.5%); within 24 hours: 77.8% (66.9-85.8%); within 7 days: 80.6% (70.0-88.0%) (shares of the whole sample).
-- The crossing transaction was a sell 91.5% (81.6-96.3%), a liquidity withdrawal 0.0% (0.0-6.1%), a buy 6.8% (2.7-16.2%), other 1.7% (0.3-9.0%).
+- Crossed the line: 99.0% (98.1-99.5%). Among those (n=816): 25th percentile 7 min, **median 16 min**, 75th 1.2 h, 90th 5.8 h.
+- Within 1 hour: 70.4% (67.2-73.4%); within 24 hours: 92.7% (90.7-94.3%); within 7 days: 98.0% (96.8-98.7%) (shares of the whole sample).
+- The crossing transaction was a sell 87.2% (84.8-89.3%), a liquidity withdrawal 0.1% (0.0-0.7%), a buy 8.1% (6.4-10.1%), other 4.6% (3.4-6.2%).
 
 ## 4. Life table by venue (dataset labels)
 
@@ -62,11 +62,11 @@ Both sides have enough graduates to compare.
 
 Counts only bonding-curve trades: every graduate reached the end of the curve, so by definition 100% of these tokens look successful.
 
-Chain view after graduation: 61.1% (49.6-71.5%) had lost 70% of their SOL within 1 hour, 77.8% (66.9-85.8%) within 24 hours.
+Chain view after graduation: 70.4% (67.2-73.4%) had fallen to 9% of their graduation price within 1 hour, 92.7% (90.7-94.3%) within 24 hours.
 
 ## 8. The numbers that make this look bad
 
-- Undetermined: 26.4% (17.6-37.6%) of the chain-checked sample could not be classified (public RPC gaps, pools too busy to read back, mid-range reserves).
+- Not in the headline: 163 of 1,000 sampled graduates (37 unclassified: pools too busy to read back, no migration baseline, ended between 9% and 25% of price; 126 in the candle-based stratum).
 - The dataset's own peak liquidity is 1.61x the chain's graduation liquidity at the median (n=104); 39% (31-49%) are above 2x. This is why headline numbers use chain reserves.
 
 ## 9. Reading dollar liquidity

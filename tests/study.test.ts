@@ -48,13 +48,20 @@ test('deep summary: classes, timing quartiles and crossing types on known data',
   assert.equal(d.collapse.crossed_within.h1.k, 1); assert.equal(d.collapse.crossed_within.h24.k, 4);
 });
 
-test('headline stays empty until the sample is complete, then states counts and the withdrawal count', () => {
+test('headline stays empty until the chain pass is complete, then states counts, timing and pulls', () => {
   assert.equal(S.headline(S.deepSummary(deep, 1000)), null);
-  const h = S.headline(S.deepSummary(deep, 6));
+  const h = S.headline(S.deepSummary(deep, 6), 3);
   assert.ok(h && h.count === 3 && h.of === 6);
-  assert.match(h.sentence, /3 of 6 pump\.fun graduates/); assert.match(h.sentence, /1 had liquidity withdrawn/);
-  const clean = S.headline(S.deepSummary(deep.filter((x) => x.cls !== 'withdrawn'), 5));
-  assert.match(clean.sentence, /None had its liquidity withdrawn/);
+  assert.match(h.sentence, /3 of 6 pump\.fun graduates/); assert.match(h.sentence, /9% of its graduation value/); assert.match(h.sentence, /3 had liquidity pulled after graduating, none at graduation/);
+  assert.match(S.headline(S.deepSummary(deep, 5), 0).sentence, /None had its liquidity pulled/);
+  assert.equal(S.headline(S.deepSummary(deep, 1000, { complete: true }), 0)?.of, 6);
+});
+
+test('timing quartiles use only crossings located within 5 minutes; wide ones still count as crossed', () => {
+  const rec = [{ label: 'a', cls: 'dumped', crossed: true, crossHours: 1, bracketSec: 60 }, { label: 'a', cls: 'dumped', crossed: true, crossHours: 2 }, { label: 'a', cls: 'dumped', crossed: true, crossHours: 500, bracketSec: 900 }];
+  const d = S.deepSummary(rec, 3);
+  assert.equal(d.collapse.hours_from_migration.n, 2); assert.equal(d.collapse.hours_from_migration.median, 1.5);
+  assert.equal(d.collapse.crossed.k, 3); assert.equal(d.collapse.crossed_within.h24.k, 2);
 });
 
 test('boost split refuses to compare when the pre-Jul-29 side is small', () => {

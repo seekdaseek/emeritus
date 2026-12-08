@@ -35,6 +35,10 @@ PORT=3051 LIVE=0 node server/server.ts
 
 The raw inputs (`data/pools30.csv`, `data/graduates.json`, `data/deep/results.json`) are not in the repo: they are derived from CoinGecko pool data, whose terms forbid redistributing it. `server/data/tables.json` (aggregates only) is committed, so the site and the tests run from a clean clone. Regenerating from scratch needs the LaunchLedger collector database; `scripts/*.sql` show the exports.
 
+## How the headline is counted
+
+Dumped means the pool's price (SOL per token) fell to 9% of its migration-transaction value, read from vault balances on Solana (9% is the point where the SOL reserve is at 30% at constant k; the reserve line is reported separately as exit liquidity left). Headline counts and timing come from the chain path only: 837 of the 1,000 sampled graduates were measured from chain reserves, 829 dumped and 8 still live. The 306 pools with a recorded crossing bracket plus 523 measured before the bracket was recorded give 829 crossings; a 60-pool re-measure of the 523 (1 over 5 minutes, median shift 0 s) let them count as narrow, so the timing uses 816 crossings located to within 5 minutes. 126 pools measured from CoinGecko candles are a separate stratum (dumped is a lower bound); 37 could not be classified. Details and numbers: Method page and docs/RESULTS.md.
+
 ## Two sources for liquidity removals
 
 Liquidity removals after migration were counted two ways: from the chain (Withdraw transactions on each pool's LP mint) and from CoinGecko's liquidity_events endpoint. Across the 1,000 graduates sampled the two agree. The same 3 pools have a removal dated before their label date, with the same transaction hashes and the same amounts (the largest removal per pool was 6%, 11% and 25% of the SOL side at migration). CoinGecko lists one more removal, in a fourth pool, dated after that pool's label date; the chain count looks only at removals before the label date, so it does not include it. Measured Dec 7 2026. The check is `scripts/liq-events.mjs` against the chain results in `scripts/audit-deep.mjs`.

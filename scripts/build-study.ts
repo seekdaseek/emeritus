@@ -13,7 +13,23 @@ const root = path.resolve(arg('--out', '.'));
 const data = path.resolve(root, arg('--data', 'data'));
 
 const pools = loadPools(data), grads = loadGrads(data), deep = loadDeep(data), venues = loadVenues(data), traits = loadTraits(data);
-const deepSum = S.deepSummary(deep);
+const readJson = (f: string) => { try { return JSON.parse(fs.readFileSync(path.join(data, f), 'utf8')); } catch { return null; } };
+const combined = readJson('deep/combined.json'), c2 = readJson('deep/chain2.json'), v1 = readJson('deep/results.json');
+const chainComplete = Boolean(c2 && v1 && Object.keys(v1).every((k) => c2[k]));
+const deepSum = S.deepSummary(deep, 1000, { complete: chainComplete });
+const sampleTxt = (() => { try { const t = fs.readFileSync(path.join(data, 'deep/chain2-sample-result.txt'), 'utf8'); return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch { return null; } })();
+// Counts that account for all 1,000 sampled graduates, so no pool disappears from the study silently.
+const accounting = combined ? {
+  sampled: combined.n,
+  chain_measured: combined.bySource.chain.n, chain_dumped: combined.bySource.chain.dumped, chain_still_live: combined.bySource.chain.still_live,
+  ohlcv_stratum: { n: combined.bySource.ohlcv.n, dumped_lower_bound: combined.bySource.ohlcv.dumped, still_live_not_presented_as_live: combined.bySource.ohlcv.still_live, note: 'Price from CoinGecko candles; execution prices sit above chain spot near the line, so dumped is a lower bound and never-crossed is not evidence of life.' },
+  unclassified: { n: combined.bySource.none.n, reasons: combined.undeterminedReasons },
+  excluded_no_baseline: { recovered: 8, excluded: 6, reasons: 'four pools too busy to reach their migration transaction, two with no readable vault balances' },
+  bracket: { crossed: combined.bracket.crossed_pools, recorded: combined.bracket.recorded, pre_fix_no_recorded_bracket: combined.bracket.not_recorded_older_code_path, within_5min_recorded: combined.bracket.within_5min_recorded, wider_than_5min: combined.bracket.wider_than_5min, counted_narrow_total: combined.bracket.counted_narrow_total, recorded_distribution_sec: combined.bracket.recorded_distribution_sec },
+  prefix_sample: sampleTxt,
+  pulls: { n: combined.pulled.n, by: combined.pulled.by, also_dumped: combined.pulled.overlapWithDumped },
+  definition_matrix_chain: combined.definitionMatrix, exit_liquidity_left: combined.exitLeft, k_at_horizon_over_k_at_migration: combined.kFrac,
+} : null;
 const life = S.lifeCurve(pools, grads);
 
 // Bad numbers, each from a file in data/: the step-1 audit (our collector's peak vs the chain, undetermined) and the liquidity decomposition.
@@ -49,7 +65,8 @@ const tables = {
   machine_written: true,
   attribution: 'Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.',
   sample: { target: deepSum.target, done: deepSum.n, complete: deepSum.complete },
-  headline: S.headline(deepSum),
+  headline: S.headline(deepSum, combined?.pulled?.n ?? 0),
+  accounting,
   population: S.population(pools, grads),
   life_curve: life,
   venue_life: S.venueLife(venues),

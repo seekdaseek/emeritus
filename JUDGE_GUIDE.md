@@ -5,8 +5,8 @@ No number on the site is typed by hand. Each comes from `server/data/tables.json
 | site says | tables.json path | how to check it yourself |
 |---|---|---|
 | Headline count and sentence | `headline.count`, `headline.of`, `headline.sentence` | Equals `deep.classes.dumped.k` of `deep.n`. `lib/study.ts` function `headline` is 8 lines. Empty until `sample.complete` is true. |
-| "Sold into, not pulled" | `deep.classes.withdrawn` | Withdrawn share with its 95% interval. Open any withdraw transaction found in the sample on a block explorer (see below). |
-| Median hours to lose 70% of SOL | `deep.collapse.hours_from_migration.median` | Pick any pool, open its migration transaction and the crossing transaction on Solscan. The difference in block time is the figure for that pool (within 5 minutes). |
+| "Sold into, not pulled" | `accounting.pulls` | Pools with a liquidity removal after graduation (3 of 1,000, the same 3 on chain and on CoinGecko liquidity_events). Open any removal transaction on a block explorer (see below). |
+| Median hours until price fell to 9% of graduation price | `deep.collapse.hours_from_migration.median` | Pick any pool, open its migration transaction and the crossing transaction on Solscan. The difference in block time is the figure for that pool (within 5 minutes). |
 | Graduates are proven, not guessed | `population.graduates.n`, `population.share_of_suffix_pools_that_are_graduates` | In a pool account the `creator` field (bytes 11-43) equals PDA("pool-authority", mint) under program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P. `tests/chain.test.ts` reproduces it for a real pool. |
 | Life curve (1/7/30/90 days) | `life_curve[]` | Counts of 30-day labels for graduates: `population.graduates.by_label30`. Label rules: `docs/LABELS.md`. |
 | Weekly cards | `weekly[]` | `decided7` and `sold_off7` for the week on the card. |
