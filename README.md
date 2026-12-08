@@ -29,7 +29,7 @@ Node 22.18 or newer (TypeScript runs without a build step).
 
 ```
 npm install
-npm test                     # 28 tests, no network
+npm test                     # 30 tests, no network
 node scripts/build-study.ts  # needs the data/ files (see below), writes tables.json and RESULTS.md
 cp server/env.example.txt .env   # then set values; the app reads real environment variables
 PORT=3051 LIVE=0 node server/server.ts

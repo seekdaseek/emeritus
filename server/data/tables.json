@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T13:14:02.580Z",
+ "generated": "2026-12-08T13:26:11.462Z",
  "machine_written": true,
  "attribution": "Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.",
  "sample": {
@@ -18,6 +18,13 @@
   "horizon_days": 30
  },
  "accounting": {
+  "label_vs_chain": {
+   "n": 837,
+   "chain_dumped": 829,
+   "labels_call_sold_off": 717,
+   "chain_dumped_but_labelled_inactive": 113,
+   "chain_dumped_but_labelled_active": 0
+  },
   "sampled": 1000,
   "chain_measured": 837,
   "chain_dumped": 829,
@@ -140,6 +147,7 @@
   {
    "horizon_days": 1,
    "decided": 10302,
+   "not_yet_old_enough": 0,
    "counts": {
     "lp_removed": 77,
     "liquidity_collapsed": 8308,
@@ -164,6 +172,7 @@
   {
    "horizon_days": 7,
    "decided": 10912,
+   "not_yet_old_enough": 0,
    "counts": {
     "lp_removed": 104,
     "liquidity_collapsed": 9373,
@@ -188,6 +197,7 @@
   {
    "horizon_days": 30,
    "decided": 11085,
+   "not_yet_old_enough": 0,
    "counts": {
     "lp_removed": 114,
     "liquidity_collapsed": 9558,
@@ -212,6 +222,7 @@
   {
    "horizon_days": 90,
    "decided": 5318,
+   "not_yet_old_enough": 5611,
    "counts": {
     "lp_removed": 43,
     "liquidity_collapsed": 4539,

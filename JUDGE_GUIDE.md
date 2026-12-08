@@ -27,7 +27,7 @@ No number on the site is typed by hand. Each comes from `server/data/tables.json
 npm install && npm test
 ```
 
-28 tests, no network: study numbers on a fixture with hand-counted answers, the graduate test on a real pool, a recorded withdraw transaction and a recorded sell transaction, lookup parsing, the live tracker, attribution on every chart and page, and that the public endpoints leak no pool or mint addresses.
+30 tests, no network: study numbers on a fixture with hand-counted answers, the graduate test on a real pool, a recorded withdraw transaction and a recorded sell transaction, lookup parsing, the live tracker, attribution on every chart and page, and that the public endpoints leak no pool or mint addresses.
 
 ## What is not claimed
 

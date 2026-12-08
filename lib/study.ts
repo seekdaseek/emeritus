@@ -45,10 +45,10 @@ export function population(rows: PoolRow[], grads: Record<string, GradInfo>) {
 }
 
 /** Dataset-label life table for proven PumpSwap graduates at 1/7/30/90 days. */
-export function lifeCurve(rows: PoolRow[], grads: Record<string, GradInfo>) {
+export function lifeCurve(rows: PoolRow[], grads: Record<string, GradInfo>, asOf = Math.floor(Date.now() / 1000)) {
   const g = graduateRows(rows, grads);
   const keys = [['label1', 1], ['label7', 7], ['label30', 30], ['label90', 90]] as const;
-  return keys.map(([k, h]) => { const c = count(g, k); return { horizon_days: h, decided: decided(c), counts: c, sold_off: soldOffShare(c), active: rate(c.active, decided(c)) }; });
+  return keys.map(([k, h]) => { const c = count(g, k); return { horizon_days: h, decided: decided(c), not_yet_old_enough: g.filter((r) => r.created_ts + h * 86400 > asOf).length, counts: c, sold_off: soldOffShare(c), active: rate(c.active, decided(c)) }; });
 }
 
 /** Dataset labels per venue and horizon. Graduation is NOT chain-verified for venues other than PumpSwap (stated in the output). */

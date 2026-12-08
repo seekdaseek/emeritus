@@ -25,7 +25,16 @@ const dayFmt = (ts: number) => new Date(ts * 1000).toLocaleDateString('en-GB', {
 const horizons = measured.filter((p) => p.migrationTs).map((p) => Math.round((p.at_ts - p.migrationTs) / 86400));
 const win = migTs.length && horizons.length ? { from: dayFmt(migTs[0]).replace(/ 2026$/, ''), to: dayFmt(migTs.at(-1)), horizon_days: Math.max(...horizons) } : null;
 // Counts that account for all 1,000 sampled graduates, so no pool disappears from the study silently.
+const labelOf = (p: any) => p.label as string;
+const dumpedPools = measured.filter((p) => c2[p.pool].price.crossed);
+const labelVsChain = {
+  n: measured.length, chain_dumped: dumpedPools.length,
+  labels_call_sold_off: measured.filter((p) => ['lp_removed', 'liquidity_collapsed'].includes(labelOf(p))).length,
+  chain_dumped_but_labelled_inactive: dumpedPools.filter((p) => labelOf(p) === 'inactive').length,
+  chain_dumped_but_labelled_active: dumpedPools.filter((p) => labelOf(p) === 'active').length,
+};
 const accounting = combined ? {
+  label_vs_chain: labelVsChain,
   sampled: combined.n,
   chain_measured: combined.bySource.chain.n, chain_dumped: combined.bySource.chain.dumped, chain_still_live: combined.bySource.chain.still_live,
   ohlcv_stratum: { n: combined.bySource.ohlcv.n, dumped_lower_bound: combined.bySource.ohlcv.dumped, still_live_not_presented_as_live: combined.bySource.ohlcv.still_live, note: 'Price from CoinGecko candles; execution prices sit above chain spot near the line, so dumped is a lower bound and never-crossed is not evidence of life.' },
