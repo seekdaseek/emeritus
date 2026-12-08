@@ -62,7 +62,7 @@ async function tick() {
   try { const d = { cg: { newPools: (p: number) => cg.newPools(p), poolsMulti: (a: string[]) => cg.poolsMulti(a) }, rpc }; const added = await Live.discover(live, d); const n = await Live.refresh(live, d); Live.save(liveFile, live); console.log(new Date().toISOString(), 'live tick', added, 'added', n, 'tracked'); }
   catch (e: any) { console.error('live tick failed:', e.message); }
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1] === fileURLToPath(import.meta.url) || process.env.EMERITUS_MAIN === '1') { // PM2 fork mode: argv[1] is PM2's container, so the box sets EMERITUS_MAIN=1
   server.listen(PORT, '127.0.0.1', () => { console.log('emeritus on', PORT, cg.keyed ? '(CoinGecko Pro key)' : '(keyless dev route)'); if (process.env.REQUIRE_KEY === '1' && !cg.keyed) console.error('!!! FATAL CONFIG: REQUIRE_KEY=1 but CG_API_KEY is not set; /health returns 503 until he places the key'); });
   if (process.env.LIVE !== '0') { tick(); setInterval(tick, 3600_000); }
 }
