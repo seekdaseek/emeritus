@@ -1,5 +1,5 @@
 // Live tracker: this week's graduates, followed forward from CoinGecko new pools and Solana reserves, updated hourly.
-// A PumpSwap graduate is judged on chain (quote reserve <= 30% of its first reading). DAMM v2 pools are tracked on
+// A PumpSwap graduate is judged on chain by the headline's definition: sold off when its price (SOL per token, from both vault balances) is <= 9% of its first reading. The SOL reserve vs its first reading is shown separately as exit liquidity left. DAMM v2 pools are tracked on
 // CoinGecko's reserve value and marked as graduation-unverified.
 import fs from 'node:fs';
 import { parsePool, isGraduate, WSOL } from './chain.ts';
@@ -7,9 +7,11 @@ import { weekStart } from './stats.ts';
 
 export const TRACK_DAYS = 8;
 export const statusChain = (baseline: number, now: number | null) => (now == null || !(baseline > 0) ? 'unknown' : now / baseline <= 0.3 ? 'sold_off' : now / baseline >= 0.5 ? 'holding' : 'shrinking');
+/** Price line: 9% of the first price is where the SOL reserve is at 30% at constant k; 25% is half the reserve. */
+export const statusPrice = (p0: number, p: number | null) => (p == null || !(p0 > 0) ? 'unknown' : p / p0 <= 0.09 ? 'sold_off' : p / p0 >= 0.25 ? 'holding' : 'shrinking');
 export const statusCg = (peak: number, now: number | null) => (now == null || !(peak > 0) ? 'unknown' : now / peak <= 0.3 ? 'sold_off' : now / peak >= 0.5 ? 'holding' : 'shrinking');
 
-export interface LiveRec { pool: string; mint: string; venue: 'pumpswap' | 'meteora-damm-v2'; graduate_verified: boolean; first_seen: number; created: number | null; quote_vault?: string; baseline_sol?: number; peak_usd?: number; last?: { ts: number; sol?: number; usd?: number; status: string }; series: { ts: number; v: number }[]; sold_off_at?: number; }
+export interface LiveRec { pool: string; mint: string; venue: 'pumpswap' | 'meteora-damm-v2'; graduate_verified: boolean; first_seen: number; created: number | null; quote_vault?: string; base_vault?: string; baseline_sol?: number; baseline_base?: number; peak_usd?: number; last?: { ts: number; sol?: number; usd?: number; status: string }; series: { ts: number; v: number }[]; sold_off_at?: number; }
 export interface LiveState { pools: Record<string, LiveRec>; updated: number; }
 export interface LiveDeps { cg: { newPools: (page: number) => Promise<any[]>; poolsMulti: (a: string[]) => Promise<any[]> }; rpc: (m: string, p: unknown[]) => Promise<any>; now?: () => number; }
 
@@ -30,7 +32,9 @@ export async function discover(s: LiveState, d: LiveDeps, pages = 2) {
       if (!isGraduate(pa) || pa.quote !== WSOL) continue;
       const q = await d.rpc('getTokenAccountBalance', [pa.quoteVault]);
       const sol = q?.value ? Number(q.value.uiAmountString) : NaN; if (!(sol > 0)) continue;
-      s.pools[p.pool] = { pool: p.pool, mint: p.baseMint, venue: 'pumpswap', graduate_verified: true, first_seen: now, created: p.createdAt, quote_vault: pa.quoteVault, baseline_sol: sol, series: [{ ts: now, v: sol }], last: { ts: now, sol, status: 'holding' } }; added++;
+      const bq = await d.rpc('getTokenAccountBalance', [pa.baseVault]);
+      const base = bq?.value ? Number(bq.value.uiAmountString) : NaN; if (!(base > 0)) continue;
+      s.pools[p.pool] = { pool: p.pool, mint: p.baseMint, venue: 'pumpswap', graduate_verified: true, first_seen: now, created: p.createdAt, quote_vault: pa.quoteVault, base_vault: pa.baseVault, baseline_sol: sol, baseline_base: base, series: [{ ts: now, v: sol }], last: { ts: now, sol, status: 'holding' } }; added++;
     }
   }
   return added;
@@ -42,7 +46,12 @@ export async function refresh(s: LiveState, d: LiveDeps) {
   for (const r of live.filter((x) => x.venue === 'pumpswap')) {
     try {
       const q = await d.rpc('getTokenAccountBalance', [r.quote_vault]); const sol = q?.value ? Number(q.value.uiAmountString) : null;
-      const st = statusChain(r.baseline_sol as number, sol); r.last = { ts: now, sol: sol ?? undefined, status: st };
+      let st: string;
+      if (r.base_vault && r.baseline_base) {
+        const bq = await d.rpc('getTokenAccountBalance', [r.base_vault]); const base = bq?.value ? Number(bq.value.uiAmountString) : null;
+        st = sol != null && base != null && base > 0 ? statusPrice((r.baseline_sol as number) / r.baseline_base, sol / base) : 'unknown';
+      } else st = statusChain(r.baseline_sol as number, sol); // records from before the price definition keep the reserve reading
+      r.last = { ts: now, sol: sol ?? undefined, status: st };
       if (sol != null) { r.series.push({ ts: now, v: sol }); if (r.series.length > 200) r.series.shift(); }
       if (st === 'sold_off' && !r.sold_off_at) r.sold_off_at = now;
     } catch { /* keep the last reading; no data is not a status change */ }

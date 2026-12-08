@@ -61,21 +61,22 @@ test('lookup: a failing RPC gives a partial answer, not an exception', async () 
   assert.ok(r.errors.some((e: string) => /boom/.test(e))); assert.equal(r.outcome_so_far['30d'].label, 'inactive');
 });
 
-test('live tracker: admits proven graduates only, marks sold off at 30% of the first reading, view carries no raw CoinGecko values', async () => {
+test('live tracker: admits proven graduates only, marks sold off at 9% of the first price, view carries no raw CoinGecko values', async () => {
   const pools = parsePools(fx('cg-new-pools.json')).map((p) => ({ ...p, dex: 'pumpswap', createdAt: 1_796_000_000 }));
   const [g, n] = [pools[0], pools[1]]; let sol = 80;
   const rpc = async (m: string, p: any[]) => {
     if (m === 'getAccountInfo') return { value: { owner: PUMPSWAP_ID, data: [poolBuf(p[0] === g.pool ? g.baseMint! : n.baseMint!, p[0] === g.pool ? migrationAuthority(g.baseMint!) : pad('someone'), 'LP', p[0] === g.pool ? pad('qv-g') : pad('qv-n')), 'base64'] } };
-    if (m === 'getTokenAccountBalance') return { value: { uiAmountString: String(p[0] === pad('qv-g') ? sol : 50) } };
+    if (m === 'getTokenAccountBalance') return { value: { uiAmountString: String(p[0] === pad('qv-g') ? sol : p[0] === 'BV111111111111111111111111111111111111111111' ? 4000 / sol : 50) } }; // constant product k = 4000
   };
   const s: Live.LiveState = { pools: {}, updated: 0 }; let now = 1_796_000_100_000;
   const d = { cg: { newPools: async (page: number) => (page === 1 ? [g, n] : []), poolsMulti: async () => [] }, rpc, now: () => now };
   assert.equal(await Live.discover(s, d, 1), 1); assert.ok(s.pools[g.pool] && !s.pools[n.pool]);
   assert.equal(s.pools[g.pool].baseline_sol, 80);
   sol = 39; now += 3600_000; await Live.refresh(s, d); assert.equal(s.pools[g.pool].last!.status, 'shrinking');
-  sol = 20; now += 3600_000; await Live.refresh(s, d); assert.equal(s.pools[g.pool].last!.status, 'sold_off'); assert.ok(s.pools[g.pool].sold_off_at);
-  const v = Live.view(s, now / 1000); assert.equal(v.pools[0].status, 'sold_off'); assert.equal(v.pools[0].sol_remaining_pct, 25); assert.equal(v.pools[0].hours_to_sold_off, 2);
+  sol = 23; now += 3600_000; await Live.refresh(s, d); assert.equal(s.pools[g.pool].last!.status, 'sold_off'); assert.ok(s.pools[g.pool].sold_off_at);
+  const v = Live.view(s, now / 1000); assert.equal(v.pools[0].status, 'sold_off'); assert.equal(v.pools[0].sol_remaining_pct, 29); assert.equal(v.pools[0].hours_to_sold_off, 2);
   assert.ok(!JSON.stringify(v).includes('reserve'));
+  assert.equal(Live.statusPrice(1, 0.09), 'sold_off'); assert.equal(Live.statusPrice(1, 0.1), 'shrinking'); assert.equal(Live.statusPrice(1, 0.25), 'holding'); assert.equal(Live.statusPrice(0, 1), 'unknown');
   assert.equal(Live.statusChain(100, 30), 'sold_off'); assert.equal(Live.statusChain(100, 31), 'shrinking'); assert.equal(Live.statusChain(100, 50), 'holding'); assert.equal(Live.statusChain(0, 5), 'unknown');
 });
 
