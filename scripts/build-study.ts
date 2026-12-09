@@ -78,7 +78,7 @@ function badNumbers() {
 const tables = {
   generated: new Date().toISOString(),
   machine_written: true,
-  attribution: 'Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.',
+  attribution: 'Data provided by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.',
   sample: { target: deepSum.target, done: deepSum.n, complete: deepSum.complete },
   headline: S.headline(deepSum, combined?.pulled?.n ?? 0, win),
   window: win,

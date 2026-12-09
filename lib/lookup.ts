@@ -14,7 +14,7 @@ const PLAIN: Record<string, string> = {
 };
 
 export async function lookup(mint: string, d: LookupDeps) {
-  const out: any = { mint, valid: isAddress(mint), errors: [] as string[], attribution: 'Data by CoinGecko', attribution_url: 'https://www.coingecko.com/en/api' };
+  const out: any = { mint, valid: isAddress(mint), errors: [] as string[], attribution: 'Data provided by CoinGecko', attribution_url: 'https://www.coingecko.com' };
   if (!out.valid) { out.message = 'That is not a Solana address.'; return out; }
   let pool: string | null = null, created: number | null = null, t0liq: number | null = null;
   const a = d.archive(mint);

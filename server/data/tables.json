@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-08T13:26:11.462Z",
  "machine_written": true,
- "attribution": "Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.",
+ "attribution": "Data provided by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.",
  "sample": {
   "target": 1000,
   "done": 837,

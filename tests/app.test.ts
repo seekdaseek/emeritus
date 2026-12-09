@@ -31,7 +31,7 @@ test('CoinGecko response parsing on a recorded fixture', () => {
 
 test('every chart carries the CoinGecko attribution link inside the SVG', () => {
   const charts = [barChart('t', [{ label: 'a', p: 0.5, lo: 0.4, hi: 0.6, n: 10 }]), histChart('t', [{ label: 'a', k: 3 }]), weeklyChart('t', [{ label: '2026-08-03', p: 0.5, n: 4 }])];
-  for (const c of charts) { assert.match(c, /<svg[^>]*>.*Data by CoinGecko.*<\/svg>/s); assert.match(c, /href="https:\/\/www\.coingecko\.com\/en\/api"/); }
+  for (const c of charts) { assert.match(c, /<svg[^>]*>.*Data provided by CoinGecko.*<\/svg>/s); assert.match(c, /href="https:\/\/www\.coingecko\.com"/); }
   assert.match(barChart('x<script>', []), /x&lt;script&gt;/); // titles are escaped
 });
 
@@ -85,7 +85,7 @@ test('live tracker: admits proven graduates only, marks sold off at 9% of the fi
 test('share card: cohort choice, PNG renders, attribution and source on the card', () => {
   const weekly = [{ week: '2026-10-05', decided7: 300, sold_off7: { p: 0.9, lo: 0.86, hi: 0.93 } }, { week: '2026-11-30', decided7: 400, sold_off7: { p: 0.5, lo: 0.4, hi: 0.6 } }, { week: '2026-11-16', decided7: 20, sold_off7: { p: 0.7, lo: 0.4, hi: 0.9 } }];
   const c = pickCohort(weekly, Date.parse('2026-12-07T00:00:00Z') / 1000); assert.equal(c!.week, '2026-10-05'); // 11-30 not yet 14 days old, 11-16 too small
-  assert.match(cardSvg(c), /Data by CoinGecko/); assert.match(cardSvg(c), /90%/); assert.match(xPost(c), /Data by CoinGecko/); assert.doesNotMatch(xPost(c), /Sold into/); assert.match(xPost(c, true), /Sold into, not pulled/);
+  assert.match(cardSvg(c), /Data provided by CoinGecko/); assert.match(cardSvg(c), /90%/); assert.match(xPost(c), /Data provided by CoinGecko/); assert.doesNotMatch(xPost(c), /Sold into/); assert.match(xPost(c, true), /Sold into, not pulled/);
   const png = cardPng(c); assert.equal(Buffer.from(png.subarray(1, 4)).toString(), 'PNG'); assert.ok(png.length > 5000);
   assert.equal(pickCohort([], 1), null);
 });
@@ -108,8 +108,8 @@ after(() => { server.close(); fs.rmSync(dataDir, { recursive: true, force: true 
 test('every page has the attribution link and each inline chart has it inside the SVG', async () => {
   for (const p of ['/', '/lookup', '/live', '/method', '/widget']) {
     const r = await fetch(base + p); assert.equal(r.status, 200, p); const h = await r.text();
-    assert.match(h, /Data by CoinGecko/, p); assert.match(h, /coingecko\.com\/en\/api/, p);
-    for (const svg of h.match(/<svg class="chart".*?<\/svg>/gs) || []) assert.match(svg, /Data by CoinGecko/, p + ' chart');
+    assert.match(h, /Data provided by CoinGecko/, p); assert.match(h, /coingecko\.com"/, p);
+    for (const svg of h.match(/<svg class="chart".*?<\/svg>/gs) || []) assert.match(svg, /Data provided by CoinGecko/, p + ' chart');
   }
 });
 test('headline is empty until the 1,000 sample is complete, and never invented', async () => {
@@ -140,5 +140,5 @@ test('rate-limit Map drops IPs with no hit in the last minute and keeps recent o
 });
 test('collapse chart footer names Solana RPC for prices and still carries the CoinGecko link', () => {
   const c = histChart('t', [{ label: 'a', k: 3 }], undefined, '', 'Prices: Solana RPC vault reads. Graduate list:');
-  assert.match(c, /Prices: Solana RPC vault reads\. Graduate list:/); assert.match(c, /Data by CoinGecko/);
+  assert.match(c, /Prices: Solana RPC vault reads\. Graduate list:/); assert.match(c, /Data provided by CoinGecko/);
 });

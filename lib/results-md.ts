@@ -7,7 +7,7 @@ export function renderResults(t: any): string {
   const p = t.population, d = t.deep, L: string[] = [];
   L.push('<!-- MACHINE-WRITTEN by scripts/build-study.ts from data/tables.json. Do not edit by hand. -->', '', '# Results: what happens after a Solana token graduates', '');
   L.push(`Generated ${t.generated}. ${t.attribution}`, '');
-  L.push(t.headline ? `**${t.headline.sentence}** (Data by CoinGecko and Solana RPC.)` : `**Headline pending:** the chain-checked sample has ${d.n} of ${d.target} graduates so far. The headline is written only when it is complete.`, '');
+  L.push(t.headline ? `**${t.headline.sentence}** (Data provided by CoinGecko (onchain API) and Solana RPC.)` : `**Headline pending:** the chain-checked sample has ${d.n} of ${d.target} graduates so far. The headline is written only when it is complete.`, '');
   L.push('## 1. Who graduated (exact counts, every labelled PumpSwap pool)', '');
   L.push(`- Labelled PumpSwap pools: ${num(p.labelled_pools)}. Proven pump.fun graduates (pool created by the migration authority): ${num(p.graduates.n)}, of which SOL-quoted ${num(p.graduates.sol_quoted)}.`);
   L.push(`- Pools whose mint ends in "pump": ${num(p.suffix_pools.n)}; graduates among them: ${pct(p.share_of_suffix_pools_that_are_graduates)}. The suffix is not a graduate test.`, '');

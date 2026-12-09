@@ -1,10 +1,10 @@
 // Server-side SVG charts. Every chart carries the CoinGecko attribution link inside the SVG itself (tested).
 import { esc } from './html.ts';
 
-export const CG_URL = 'https://www.coingecko.com/en/api';
+export const CG_URL = 'https://www.coingecko.com';
 const INK = '#1b1b18', MUTE = '#6b6a63', RED = '#c2410c', GREEN = '#15803d', RULE = '#d9d6cc', BLUE = '#1d4ed8';
 const attribution = (w: number, h: number, lead = '') =>
-  `${lead ? `<text x="${w - 12 - 118}" y="${h - 10}" text-anchor="end" font-size="11" fill="${MUTE}">${esc(lead)}</text>` : ''}<a href="${CG_URL}" target="_blank" rel="noopener"><text x="${w - 12}" y="${h - 10}" text-anchor="end" font-size="11" fill="${MUTE}" text-decoration="underline">Data by CoinGecko</text></a>`;
+  `${lead ? `<text x="${w - 12 - 150}" y="${h - 10}" text-anchor="end" font-size="11" fill="${MUTE}">${esc(lead)}</text>` : ''}<a href="${CG_URL}" target="_blank" rel="noopener"><text x="${w - 12}" y="${h - 10}" text-anchor="end" font-size="11" fill="${MUTE}" text-decoration="underline">Data provided by CoinGecko</text></a>`;
 // Word-wrap a subtitle into lines of about 96 characters (640 px at 11 px type).
 const wrap = (t: string, max = 96) => { const out: string[] = []; let cur = ''; for (const w of t.split(' ')) { if ((cur + ' ' + w).trim().length > max) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; };
 // Every chart names its population, source and sold-off definition in a subtitle under the title; the plot is shifted down to fit it.

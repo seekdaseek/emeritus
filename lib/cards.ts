@@ -27,7 +27,7 @@ export function cardSvg(w: any, burned = false): string {
 <text x="640" y="440" font-size="22" fill="#6b6a63">95% interval ${Math.round(lo * 100)}% to ${Math.round(hi * 100)}%.${burned ? ' Sold into, not pulled.' : ''}</text>
 <line x1="72" y1="520" x2="1128" y2="520" stroke="#d9d6cc" stroke-width="2"/>
 <text x="72" y="568" font-size="24" fill="#1b1b18">emeritus · after graduation</text>
-<text x="1128" y="568" font-size="22" text-anchor="end" fill="#6b6a63">Data by CoinGecko · Solana · ${esc(SITE.replace(/^https?:\/\//, ''))}</text>
+<text x="1128" y="568" font-size="22" text-anchor="end" fill="#6b6a63">Data provided by CoinGecko · Solana · ${esc(SITE.replace(/^https?:\/\//, ''))}</text>
 </svg>`;
 }
 export function cardPng(w: any, burned = false): Uint8Array {
@@ -36,5 +36,5 @@ export function cardPng(w: any, burned = false): Uint8Array {
 }
 export function xPost(w: any, burned = false): string {
   const pc = (x: number) => Math.round(x * 100);
-  return `${pc(w.sold_off7.p)}% of the ${w.decided7.toLocaleString('en-US')} pump.fun tokens that graduated in the week of ${w.week} had lost at least 70% of their pool's value 7 days later (95% interval ${pc(w.sold_off7.lo)}-${pc(w.sold_off7.hi)}%).${burned ? ' Sold into, not pulled.' : ''} ${SITE} Data by CoinGecko`;
+  return `${pc(w.sold_off7.p)}% of the ${w.decided7.toLocaleString('en-US')} pump.fun tokens that graduated in the week of ${w.week} had lost at least 70% of their pool's value 7 days later (95% interval ${pc(w.sold_off7.lo)}-${pc(w.sold_off7.hi)}%).${burned ? ' Sold into, not pulled.' : ''} ${SITE} Data provided by CoinGecko`;
 }

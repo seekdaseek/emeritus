@@ -2,9 +2,9 @@
 
 # Results: what happens after a Solana token graduates
 
-Generated 2026-12-08T13:26:11.462Z. Data by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
+Generated 2026-12-08T13:26:11.462Z. Data provided by CoinGecko (onchain API) and Solana RPC. Graduation records from the LaunchLedger collector, running since 2026-07-22.
 
-**Of 837 pump.fun graduates from 22 July to 6 November 2026 we checked on chain, 829 fell to 9% of their graduation price within 30 days, half of them within 16 minutes of graduating. Liquidity was pulled from only 3, and never at graduation.** (Data by CoinGecko and Solana RPC.)
+**Of 837 pump.fun graduates from 22 July to 6 November 2026 we checked on chain, 829 fell to 9% of their graduation price within 30 days, half of them within 16 minutes of graduating. Liquidity was pulled from only 3, and never at graduation.** (Data provided by CoinGecko (onchain API) and Solana RPC.)
 
 ## 1. Who graduated (exact counts, every labelled PumpSwap pool)
 

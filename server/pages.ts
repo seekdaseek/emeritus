@@ -21,14 +21,14 @@ const NAV: [string, string][] = [['/', 'Home'], ['/lookup', 'Lookup'], ['/live',
 export function layout(title: string, path: string, body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · emeritus</title><meta name="description" content="What happens after a Solana token graduates, measured from chain reserves."><style>${CSS}</style></head><body>
 <header><div class="in"><a class="brand" href="/">emeritus</a><nav>${NAV.map(([h, l]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav></div></header>
-<main>${body}</main><footer><div class="in"><a href="${CG_URL}" rel="noopener">Data by CoinGecko</a> · Solana RPC · graduation records from the LaunchLedger collector (since 2026-07-22) · built for CoinGecko's Long Tail hackathon</div></footer></body></html>`;
+<main>${body}</main><footer><div class="in"><a href="${CG_URL}" rel="noopener">Data provided by CoinGecko</a> · Solana RPC · graduation records from the LaunchLedger collector (since 2026-07-22) · built for CoinGecko's Long Tail hackathon</div></footer></body></html>`;
 }
 
 const pct = (r: any, d = 0) => (r?.p == null ? 'n/a' : `${(r.p * 100).toFixed(d)}%`);
 export function home(t: any, cohort: any | null) {
   const h = t.headline;
   const hero = h
-    ? `<div class="hero"><div class="n">${h.count.toLocaleString('en-US')}</div><p class="s">${esc(h.sentence)}</p><p class="note">Price is SOL per token read from the pool's reserves. 9% of graduation price is where the pool holds 30% of its starting SOL. Chain-measured pools only. Data by CoinGecko and Solana RPC. ${t.accounting.sampled.toLocaleString('en-US')} graduates were sampled: ${t.accounting.chain_measured} measured on chain, ${t.accounting.ohlcv_stratum.n} from CoinGecko candles, ${t.accounting.unclassified.n} unclassified (<a href="/method">Method</a>).</p></div>`
+    ? `<div class="hero"><div class="n">${h.count.toLocaleString('en-US')}</div><p class="s">${esc(h.sentence)}</p><p class="note">Price is SOL per token read from the pool's reserves. 9% of graduation price is where the pool holds 30% of its starting SOL. Chain-measured pools only. Data provided by CoinGecko (onchain API) and Solana RPC. ${t.accounting.sampled.toLocaleString('en-US')} graduates were sampled: ${t.accounting.chain_measured} measured on chain, ${t.accounting.ohlcv_stratum.n} from CoinGecko candles, ${t.accounting.unclassified.n} unclassified (<a href="/method">Method</a>).</p></div>`
     : `<div class="hero"><p class="empty">Headline pending: the chain-checked sample has ${t.sample.done} of ${t.sample.target} graduates. It is written from the finished sample, not before.</p></div>`;
   const A = t.accounting, f = (n: number) => n.toLocaleString('en-US'), lc = t.life_curve, l30 = lc.find((x: any) => x.horizon_days === 30), l90 = lc.find((x: any) => x.horizon_days === 90), LV = A.label_vs_chain;
   const labelDef = `Source: pool liquidity in dollars from CoinGecko, labelled by our LaunchLedger collector's own rule. Sold off = liquidity fell 70% or more from the collector's recorded peak (labels lp_removed and liquidity_collapsed). This is not the 9% price line.`;
@@ -61,7 +61,7 @@ if(j.cohort_odds){const c=j.cohort_odds;h+='<p><strong>Graduates like this one</
 if(j.chain_checked_typical&&j.chain_checked_typical.median_hours_to_9pct_price!=null)h+='<p>On chain, half of graduates had fallen to 9% of their graduation price within '+(j.chain_checked_typical.median_hours_to_9pct_price<1?Math.round(j.chain_checked_typical.median_hours_to_9pct_price*60)+' minutes':j.chain_checked_typical.median_hours_to_9pct_price.toFixed(1)+' hours')+' of graduating.</p>'}
 if(j.chain){h+='<ul><li>LP: '+esc(j.chain.lp_status)+'</li><li>SOL in the pool now: '+esc(j.chain.quote_sol_now??'n/a')+'</li><li>Mint authority: '+esc(j.chain.mint_authority??'n/a')+'</li><li>Freeze authority: '+esc(j.chain.freeze_authority??'n/a')+'</li></ul>'}
 if(j.message)h+='<p>'+esc(j.message)+'</p>';if(j.errors&&j.errors.length)h+='<p class="empty">Partial result: '+esc(j.errors.join('; '))+'</p>';}
-h+='<p style="color:#6b6a63;font-size:14px"><a href="https://www.coingecko.com/en/api">Data by CoinGecko</a> · Solana RPC</p>';o.innerHTML=h});
+h+='<p style="color:#6b6a63;font-size:14px"><a href="https://www.coingecko.com">Data provided by CoinGecko</a> · Solana RPC</p>';o.innerHTML=h});
 </script>`);
 }
 
@@ -70,7 +70,7 @@ export function livePage(v: any) {
   return layout('Live', '/live', `<h1>This week's graduates</h1><p>Week of ${esc(v.week)}. New PumpSwap and Meteora DAMM v2 pools from CoinGecko's new-pools feed, graduates proven from the pool account, followed forward and re-read every hour. Status <code>sold off</code> uses the headline's definition for proven graduates: the price (SOL per token, from the pool's vaults) fell to 9% or less of its first reading. <code>SOL left</code> is the separate exit-liquidity measure: the SOL reserve against its first reading. Meteora DAMM v2 pools are not proven graduates; they use CoinGecko's reserve value at 30% of its peak.</p>
 <p>${v.tracked} tracked, ${v.verified_graduates} proven graduates. ${Object.entries(v.by_status).map(([k, n]) => `${esc(k.replace('_', ' '))}: ${n}`).join(' · ') || 'No pools yet.'}${v.updated ? ` · updated ${new Date(v.updated * 1000).toISOString().slice(0, 16)}Z` : ''}</p>
 <div class="card tw"><table><thead><tr><th>Mint</th><th>Venue</th><th>Age</th><th>Status</th><th>Exit liquidity left (SOL)</th><th>Hours to sold off</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">Waiting for the first poll.</td></tr>'}</tbody></table></div>
-<p style="color:#6b6a63;font-size:14px"><a href="${CG_URL}">Data by CoinGecko</a></p>`);
+<p style="color:#6b6a63;font-size:14px"><a href="${CG_URL}">Data provided by CoinGecko</a></p>`);
 }
 
 export function methodPage(t: any, docs: { labels: string; audit: string; results: string }) {
@@ -90,5 +90,5 @@ ${b.dataset_peak_vs_chain_graduation ? `<li><strong>${b.dataset_peak_vs_chain_gr
 export function widgetPage(t: any) {
   const h = t.headline;
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}body{background:transparent}.hero{margin:0}</style>
-<div class="hero"><div class="n">${h ? h.count.toLocaleString('en-US') : '…'}</div><p class="s">${h ? esc(h.sentence) : 'Headline pending.'}</p><p><a href="/" target="_top">emeritus</a> · <a href="${CG_URL}" target="_blank" rel="noopener">Data by CoinGecko</a></p></div>`;
+<div class="hero"><div class="n">${h ? h.count.toLocaleString('en-US') : '…'}</div><p class="s">${h ? esc(h.sentence) : 'Headline pending.'}</p><p><a href="/" target="_top">emeritus</a> · <a href="${CG_URL}" target="_blank" rel="noopener">Data provided by CoinGecko</a></p></div>`;
 }
